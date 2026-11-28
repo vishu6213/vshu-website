@@ -36,13 +36,13 @@ export function AgentGlyph({ agent, className = 'size-5' }: { agent: string; cla
 }
 
 export function DownloadButton({ size = 'md', className = '' }: { size?: 'md' | 'lg'; className?: string }) {
-  const pad = size === 'lg' ? 'h-13 px-6 text-[15px]' : 'h-11 px-5 text-sm'
+  const pad = size === 'lg' ? 'h-12 px-5 text-[14.5px] sm:h-13 sm:px-6 sm:text-[15px]' : 'h-11 px-5 text-sm'
   return (
     <a
       href={LINKS.download}
       target="_blank"
       rel="noreferrer"
-      className={`group relative inline-flex items-center gap-2.5 overflow-hidden rounded-full bg-[linear-gradient(180deg,#ffffff,#d5dbe4)] font-medium text-black shadow-[inset_0_-1px_0_rgba(0,0,0,0.25),0_10px_40px_-12px_rgba(219,229,244,0.55)] transition-transform duration-200 hover:-translate-y-px ${pad} ${className}`}
+      className={`group relative inline-flex items-center justify-center gap-2.5 overflow-hidden rounded-full bg-[linear-gradient(180deg,#ffffff,#d5dbe4)] font-medium text-black shadow-[inset_0_-1px_0_rgba(0,0,0,0.25),0_10px_40px_-12px_rgba(219,229,244,0.55)] transition-transform duration-200 hover:-translate-y-px ${pad} ${className}`}
     >
       <WindowsIcon className="size-4" />
       Download for Windows
@@ -54,14 +54,22 @@ export function DownloadButton({ size = 'md', className = '' }: { size?: 'md' | 
   )
 }
 
-export function GithubButton({ size = 'md', label = 'Source on GitHub' }: { size?: 'md' | 'lg'; label?: string }) {
-  const pad = size === 'lg' ? 'h-13 px-6 text-[15px]' : 'h-11 px-5 text-sm'
+export function GithubButton({
+  size = 'md',
+  label = 'Source on GitHub',
+  className = '',
+}: {
+  size?: 'md' | 'lg'
+  label?: string
+  className?: string
+}) {
+  const pad = size === 'lg' ? 'h-12 px-5 text-[14.5px] sm:h-13 sm:px-6 sm:text-[15px]' : 'h-11 px-5 text-sm'
   return (
     <a
       href={LINKS.github}
       target="_blank"
       rel="noreferrer"
-      className={`inline-flex items-center gap-2.5 rounded-full border border-line-strong bg-white/[0.03] font-medium text-fg transition-colors hover:border-white/30 hover:bg-white/[0.06] ${pad}`}
+      className={`inline-flex items-center justify-center gap-2.5 rounded-full border border-line-strong bg-white/[0.03] font-medium text-fg transition-colors hover:border-white/30 hover:bg-white/[0.06] ${pad} ${className}`}
     >
       <GithubIcon className="size-4" />
       {label}
@@ -99,15 +107,15 @@ export function SectionHead({
   lede: ReactNode
 }) {
   return (
-    <header className="mb-12 sm:mb-16">
-      <div className="mb-8 flex items-center gap-4 font-mono text-[11px] tracking-[0.14em] text-faint uppercase">
+    <header className="mb-10 sm:mb-16">
+      <div className="mb-6 flex items-center gap-4 font-mono text-[11px] tracking-[0.14em] text-faint uppercase sm:mb-8">
         <span className="text-accent">{index}</span>
         <span>{label}</span>
         <span className="hairline flex-1" />
       </div>
-      <div className="grid grid-cols-1 gap-6 lg:grid-cols-12 lg:items-end">
+      <div className="grid grid-cols-1 gap-4 sm:gap-6 lg:grid-cols-12 lg:items-end">
         <Reveal className="lg:col-span-7">
-          <h2 className="font-display text-[clamp(2.1rem,5vw,4.1rem)] leading-[0.98] font-semibold text-balance text-white">
+          <h2 className="font-display text-[clamp(1.95rem,5vw,4.1rem)] leading-[0.98] font-semibold text-balance text-white sm:text-[clamp(2.1rem,5vw,4.1rem)]">
             {title}
           </h2>
         </Reveal>

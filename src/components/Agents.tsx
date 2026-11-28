@@ -69,7 +69,7 @@ export function Agents() {
   const row = ALL.slice(0, 20)
 
   return (
-    <section id="agents" className="relative py-24 sm:py-32">
+    <section id="agents" className="relative py-16 sm:py-32">
       <div className="mx-auto max-w-[1240px] px-5 sm:px-8">
         <SectionHead
           index="07"
@@ -85,14 +85,14 @@ export function Agents() {
 
       <div
         ref={strip}
-        className={`relative mb-16 overflow-hidden border-y border-line py-6 [mask-image:linear-gradient(90deg,transparent,#000_8%,#000_92%,transparent)] ${
+        className={`relative mb-12 overflow-hidden border-y border-line py-5 sm:mb-16 sm:py-6 [mask-image:linear-gradient(90deg,transparent,#000_8%,#000_92%,transparent)] ${
           inView ? '' : 'paused'
         }`}
         aria-hidden="true"
       >
-        <div className="marquee flex w-max gap-12 font-display text-[clamp(1.6rem,3.4vw,2.6rem)] font-medium whitespace-nowrap text-white/85">
+        <div className="marquee flex w-max gap-10 font-display text-[clamp(1.5rem,3.4vw,2.6rem)] font-medium whitespace-nowrap text-white/85 sm:gap-12 sm:text-[clamp(1.6rem,3.4vw,2.6rem)]">
           {[...row, ...row].map((n, i) => (
-            <span key={i} className="flex items-center gap-12">
+            <span key={i} className="flex items-center gap-10 sm:gap-12">
               <Name name={n} />
               <span className="text-faint">/</span>
             </span>
@@ -113,12 +113,12 @@ export function Agents() {
                 <span className="font-mono text-[11px] text-faint">{String(tier.agents.length).padStart(2, '0')}</span>
               </h3>
               <p className="mt-2 mb-4 font-mono text-[11px] leading-relaxed text-faint">{tier.note}</p>
-              <ul className={`grid gap-x-6 ${ti === 2 ? 'grid-cols-2 sm:grid-cols-3' : 'grid-cols-2 lg:grid-cols-1'}`}>
+              <ul className={`grid gap-x-4 sm:gap-x-6 ${ti === 2 ? 'grid-cols-2 sm:grid-cols-3' : 'grid-cols-2 lg:grid-cols-1'}`}>
                 {tier.agents.map((a) => (
                   <li
                     key={a}
                     className={`border-b border-line/60 py-2 transition-colors hover:text-white ${
-                      ti === 0 ? 'font-display text-[19px] text-white' : 'text-[14px] text-dim'
+                      ti === 0 ? 'font-display text-[17px] text-white sm:text-[19px]' : 'text-[13.5px] text-dim sm:text-[14px]'
                     }`}
                   >
                     <Name name={a} />

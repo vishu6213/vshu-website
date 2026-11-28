@@ -249,7 +249,7 @@ export function BrowserAgent() {
     sim.page === 'login' && !reduced && sim.cursor.on && (k === 'email' ? sim.email.length > 0 && sim.pass === '' : sim.pass.length > 0)
 
   return (
-    <section id="browser" className="relative py-24 sm:py-32">
+    <section id="browser" className="relative py-16 sm:py-32">
       <div className="mx-auto max-w-[1240px] px-5 sm:px-8">
         <SectionHead
           index="03"
@@ -311,7 +311,7 @@ export function BrowserAgent() {
                         <span key={w} className="h-2 rounded bg-zinc-200" style={{ width: `${w}%` }} />
                       ))}
                     </div>
-                    <div className="flex-1 p-5">
+                    <div className="flex-1 p-3.5 sm:p-5">
                       <div className="text-[16px] font-semibold text-zinc-900">Good morning, dev</div>
                       <div className="mt-1.5 h-2 w-40 rounded bg-zinc-200" />
                       <div className="mt-5 grid grid-cols-2 gap-3">
@@ -337,7 +337,7 @@ export function BrowserAgent() {
                             Upgrade
                           </div>
                           {sim.design && (
-                            <div className="line-in absolute right-0 bottom-full mb-3 w-max rounded-md bg-[#0b0b0c] px-2.5 py-1.5 font-mono text-[10px] leading-4 text-white shadow-lg">
+                            <div className="line-in absolute right-0 bottom-full mb-3 w-max max-w-[210px] rounded-md bg-[#0b0b0c] px-2.5 py-1.5 font-mono text-[10px] leading-4 text-white shadow-lg sm:max-w-none">
                               <div className="text-accent-hi">button.upgrade</div>
                               <div className="text-zinc-400">13px / 500 · pad 8 14 · #18181b</div>
                             </div>
@@ -366,7 +366,7 @@ export function BrowserAgent() {
                 live
               </span>
             </div>
-            <div className="flex h-[300px] flex-col justify-end overflow-hidden p-4 font-mono text-[11.5px] leading-[1.7] lg:h-auto lg:flex-1">
+            <div className="flex h-[210px] flex-col justify-end overflow-hidden p-4 font-mono text-[11.5px] leading-[1.7] sm:h-[260px] lg:h-auto lg:flex-1">
               {sim.log.map((l) => (
                 <div key={l.id} className="line-in break-words">
                   {l.kind === 'cmd' && (

@@ -41,7 +41,7 @@ const FAQ = [
 
 export function Faq() {
   return (
-    <section id="faq" className="relative py-24 sm:py-32">
+    <section id="faq" className="relative py-16 sm:py-32">
       <div className="mx-auto max-w-[1240px] px-5 sm:px-8">
         <SectionHead
           index="08"
@@ -64,11 +64,11 @@ export function Faq() {
         <div className="border-t border-line lg:ml-[calc(100%/12*4)]">
           {FAQ.map((item) => (
             <details key={item.q} className="group border-b border-line">
-              <summary className="flex cursor-pointer items-center justify-between gap-6 py-5 text-left">
-                <span className="font-display text-[19px] font-medium text-white sm:text-[22px]">{item.q}</span>
+              <summary className="flex cursor-pointer items-center justify-between gap-4 py-4 text-left sm:gap-6 sm:py-5">
+                <span className="font-display text-[17.5px] font-medium text-white sm:text-[22px]">{item.q}</span>
                 <Plus className="size-4 shrink-0 text-dim transition-transform duration-300 group-open:rotate-45" aria-hidden="true" />
               </summary>
-              <p className="max-w-2xl pb-6 text-[15px] leading-relaxed text-dim">{item.a}</p>
+              <p className="max-w-2xl pb-5 text-[14.5px] leading-relaxed text-dim sm:pb-6 sm:text-[15px]">{item.a}</p>
             </details>
           ))}
         </div>
@@ -79,23 +79,23 @@ export function Faq() {
 
 export function FinalCta() {
   return (
-    <section className="relative overflow-hidden pt-24 pb-16 sm:pt-36">
+    <section className="relative overflow-hidden pt-16 pb-14 sm:pt-36 sm:pb-16">
       <div
         aria-hidden="true"
         className="pointer-events-none absolute inset-x-0 bottom-0 h-[520px] bg-[radial-gradient(50%_60%_at_50%_100%,rgba(169,191,223,0.13),transparent_70%)]"
       />
       <div className="relative mx-auto max-w-[1240px] px-5 text-center sm:px-8">
         <Reveal>
-          <img src="/assets/vshu-mark.webp" alt="" width={96} height={96} className="mx-auto mb-8 size-20 sm:size-24" />
-          <h2 className="mx-auto max-w-4xl font-display text-[clamp(2.4rem,6.4vw,5.4rem)] leading-[0.95] font-semibold text-white">
+          <img src="/assets/vshu-mark.webp" alt="" width={96} height={96} className="mx-auto mb-6 size-16 sm:mb-8 sm:size-24" />
+          <h2 className="mx-auto max-w-4xl font-display text-[clamp(2.2rem,6.4vw,5.4rem)] leading-[0.95] font-semibold text-white sm:text-[clamp(2.4rem,6.4vw,5.4rem)]">
             Give every task <span className="chrome">its own agent.</span>
           </h2>
-          <p className="mx-auto mt-6 max-w-lg text-[16px] leading-relaxed text-dim">
+          <p className="mx-auto mt-5 max-w-lg text-[15px] leading-relaxed text-dim sm:mt-6 sm:text-[16px]">
             Free and open source. Per-user Windows installer, no admin rights. Updates itself from GitHub Releases.
           </p>
-          <div className="mt-9 flex flex-wrap justify-center gap-3">
-            <DownloadButton size="lg" />
-            <GithubButton size="lg" label="Star on GitHub" />
+          <div className="mt-7 flex flex-col items-stretch justify-center gap-3 sm:mt-9 sm:flex-row sm:flex-wrap sm:items-center">
+            <DownloadButton size="lg" className="w-full sm:w-auto" />
+            <GithubButton size="lg" label="Star on GitHub" className="w-full sm:w-auto" />
           </div>
         </Reveal>
       </div>
@@ -126,8 +126,8 @@ export function Footer() {
   ]
   return (
     <footer className="relative border-t border-line">
-      <div className="mx-auto grid grid-cols-1 max-w-[1240px] gap-10 px-5 pt-14 pb-10 sm:px-8 lg:grid-cols-12">
-        <div className="lg:col-span-6">
+      <div className="mx-auto grid max-w-[1240px] grid-cols-2 gap-8 px-5 pt-12 pb-10 sm:gap-10 sm:px-8 sm:pt-14 lg:grid-cols-12">
+        <div className="col-span-2 lg:col-span-6">
           <div className="flex items-center gap-2.5">
             <img src="/assets/vshu-mark.webp" alt="" className="size-8 rounded-lg" width={32} height={32} />
             <span className="font-display text-[19px] font-semibold text-white">vshu</span>
@@ -135,7 +135,7 @@ export function Footer() {
           <p className="mt-4 max-w-sm text-sm leading-relaxed text-dim">An IDE for running many AI coding agents in parallel.</p>
         </div>
         {cols.map((c) => (
-          <nav key={c.title} aria-label={c.title} className="lg:col-span-3">
+          <nav key={c.title} aria-label={c.title} className="col-span-1 lg:col-span-3">
             <h3 className="font-mono text-[11px] tracking-[0.12em] text-faint uppercase">{c.title}</h3>
             <ul className="mt-4 grid gap-2.5">
               {c.links.map(([label, href]) => (

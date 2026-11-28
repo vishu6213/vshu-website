@@ -151,7 +151,7 @@ export function Bots() {
   const settled = shown.filter((s) => s.status === 'done').length
 
   return (
-    <section id="bots" className="relative py-24 sm:py-32">
+    <section id="bots" className="relative py-16 sm:py-32">
       <div className="mx-auto max-w-[1240px] px-5 sm:px-8">
         <SectionHead
           index="05"
@@ -166,12 +166,12 @@ export function Bots() {
 
         <div ref={ref} className="grid grid-cols-1 gap-5 lg:grid-cols-12">
           <div ref={glass} className="glass overflow-hidden lg:col-span-7 lg:row-span-2">
-            <div className="flex items-center gap-3 border-b border-line px-5 py-3.5">
+            <div className="flex items-center gap-3 border-b border-line px-4 py-3.5 sm:px-5">
               <span className="font-mono text-[11px] text-faint">bots · today</span>
               <span className="ml-auto font-mono text-[12px] text-white tabular-nums">Fri {fmt(clock)}</span>
               <span className="font-mono text-[11px] text-faint">{settled} handled</span>
             </div>
-            <ul className="min-h-[460px]" aria-live="off">
+            <ul className="min-h-[280px] lg:min-h-[460px]" aria-live="off">
               {shown.map((s) => (
                 <EventCard key={s.i} e={EVENTS[s.i]} status={s.status} />
               ))}
@@ -188,7 +188,7 @@ export function Bots() {
                   ['Connectors', 'Slack, Linear, Jira, GitHub, Gmail'],
                   ['Triggers', 'cron schedules and repo or channel events'],
                 ].map(([k, v]) => (
-                  <div key={k} className="grid grid-cols-[6.5rem_1fr] gap-3">
+                  <div key={k} className="grid grid-cols-[5.5rem_1fr] gap-3 sm:grid-cols-[6.5rem_1fr]">
                     <dt className="font-mono text-[12.5px] text-white">{k}</dt>
                     <dd className="text-dim">{v}</dd>
                   </div>

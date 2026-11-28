@@ -156,7 +156,7 @@ export function CliTerminal() {
   }
 
   return (
-    <section id="cli" className="relative py-24 sm:py-32">
+    <section id="cli" className="relative py-16 sm:py-32">
       <div className="mx-auto max-w-[1240px] px-5 sm:px-8">
         <SectionHead
           index="04"
@@ -185,7 +185,7 @@ export function CliTerminal() {
                   type="button"
                   aria-selected={i === index}
                   onClick={() => select(i)}
-                  className={`group relative bg-black px-5 py-4 text-left transition-colors hover:bg-white/[0.03] ${
+                  className={`group relative bg-black px-4 py-3 text-left transition-colors hover:bg-white/[0.03] sm:px-5 sm:py-4 ${
                     i === index ? 'bg-white/[0.04]' : ''
                   }`}
                 >
@@ -196,20 +196,20 @@ export function CliTerminal() {
                     <span className="font-mono text-[11px] text-faint">0{i + 1}</span>
                     <span className={`font-mono text-[13px] ${i === index ? 'text-white' : 'text-dim'}`}>vshu {p.tab}</span>
                   </span>
-                  <span className="mt-1 block pl-7 text-[13px] leading-snug text-faint">{p.blurb}</span>
+                  <span className="mt-1 block pl-7 text-[12.5px] leading-snug text-faint sm:text-[13px]">{p.blurb}</span>
                 </button>
               ))}
             </div>
           </Reveal>
 
-          <div ref={glass} className="glass flex min-h-[380px] flex-col overflow-hidden lg:col-span-8">
+          <div ref={glass} className="glass flex min-h-[260px] flex-col overflow-hidden sm:min-h-[380px] lg:col-span-8">
             <div className="flex h-11 items-center gap-3 border-b border-line px-4">
               <span className="font-mono text-[11px] text-faint">pwsh · ~/acme-web</span>
               <span className="ml-auto">
                 <WindowControls />
               </span>
             </div>
-            <div className="flex-1 overflow-hidden p-5 font-mono text-[12.5px] leading-[1.75] sm:p-6" aria-live="off">
+            <div className="flex-1 overflow-hidden p-4 font-mono text-[12px] leading-[1.7] sm:p-6 sm:text-[12.5px] sm:leading-[1.75]" aria-live="off">
               {rows.map((r) =>
                 r.kind === 'cmd' ? (
                   <div key={r.id} className="mt-3 break-all first:mt-0">

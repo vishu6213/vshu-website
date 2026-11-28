@@ -81,6 +81,7 @@
     -moz-osx-font-smoothing: grayscale;
     text-rendering: optimizeLegibility;
     scroll-padding-top: 80px;
+    overflow-x: clip;
   }
 
   body {

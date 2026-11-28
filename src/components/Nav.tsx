@@ -70,7 +70,7 @@ export function Nav() {
             href={LINKS.download}
             target="_blank"
             rel="noreferrer"
-            className="inline-flex h-9 items-center gap-2 rounded-full bg-white px-4 text-[13.5px] font-medium text-black transition-colors hover:bg-accent-hi"
+            className="inline-flex h-9 items-center gap-1.5 rounded-full bg-white px-3.5 text-[13px] font-medium text-black transition-colors hover:bg-accent-hi sm:gap-2 sm:px-4 sm:text-[13.5px]"
           >
             <WindowsIcon className="size-3.5" />
             Download
@@ -89,7 +89,10 @@ export function Nav() {
       </nav>
 
       {open && (
-        <div id="mobile-nav" className="border-t border-line px-5 pt-2 pb-6 lg:hidden">
+        <div
+          id="mobile-nav"
+          className="max-h-[calc(100dvh-4rem)] overflow-y-auto border-t border-line bg-black/95 px-5 pt-2 pb-6 backdrop-blur-md lg:hidden"
+        >
           <ul className="grid">
             {NAV.map((item) => (
               <li key={item.href}>

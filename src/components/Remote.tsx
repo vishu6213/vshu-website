@@ -45,7 +45,7 @@ function Phone() {
   })
 
   return (
-    <div ref={ref} className="relative mx-auto w-[272px]">
+    <div ref={ref} className="relative mx-auto w-[256px] sm:w-[272px]">
       <div className="absolute -inset-10 rounded-full bg-[radial-gradient(closest-side,rgba(169,191,223,0.12),transparent)]" aria-hidden="true" />
       <div className="relative rounded-[46px] border border-line-strong bg-[linear-gradient(160deg,#2a2d33,#0b0c0e_40%,#1b1d21)] p-[7px] shadow-[0_50px_100px_-40px_rgba(0,0,0,1)]">
         <div className="relative h-[540px] overflow-hidden rounded-[40px] bg-black">
@@ -109,7 +109,7 @@ function Phone() {
 
 export function Remote() {
   return (
-    <section id="remote" className="relative py-24 sm:py-32">
+    <section id="remote" className="relative overflow-x-clip py-16 sm:py-32">
       <div className="mx-auto max-w-[1240px] px-5 sm:px-8">
         <SectionHead
           index="06"
@@ -122,7 +122,7 @@ export function Remote() {
           lede="Put worktrees on this machine, in WSL, on an SSH host or on an always-on Vshu server. Pair your phone to see every agent at once and answer the one that's waiting on you."
         />
 
-        <div className="grid grid-cols-1 items-center gap-14 lg:grid-cols-12">
+        <div className="grid grid-cols-1 items-center gap-10 sm:gap-14 lg:grid-cols-12">
           <div className="lg:col-span-5">
             <Phone />
           </div>

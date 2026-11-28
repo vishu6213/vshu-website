@@ -47,7 +47,7 @@ function branchState(b: Branch, phase: number) {
 function Graph({ phase }: { phase: number }) {
   const shown = phase >= 0
   return (
-    <div className={`relative transition-opacity duration-500 ${shown ? 'opacity-100' : 'opacity-0'}`}>
+    <div className={`relative pt-4 sm:pt-0 transition-opacity duration-500 ${shown ? 'opacity-100' : 'opacity-0'}`}>
       <svg viewBox={`0 0 ${W} ${H}`} className="block h-auto w-full overflow-visible" role="img" aria-label="Three agent branches fork from main, get reviewed, and merge back.">
         <line x1="8" y1={MAIN_Y} x2={W - 8} y2={MAIN_Y} stroke="rgba(255,255,255,0.32)" strokeWidth="1.5" />
         {[22, 64].map((x) => (
@@ -130,12 +130,12 @@ function Graph({ phase }: { phase: number }) {
         return (
           <div
             key={b.key}
-            className={`absolute flex -translate-y-[135%] items-center gap-1.5 font-mono text-[10.5px] whitespace-nowrap transition-[opacity,transform] duration-500 ${
+            className={`absolute flex -translate-y-[135%] items-center gap-1 font-mono text-[9px] whitespace-nowrap transition-[opacity,transform] duration-500 sm:gap-1.5 sm:text-[10.5px] ${
               phase >= b.forkAt ? 'opacity-100' : 'translate-x-2 opacity-0'
             }`}
             style={{ left: `${((b.fork + 46) / W) * 100}%`, top: `${(b.y / H) * 100}%` }}
           >
-            <AgentGlyph agent={b.agent} className="size-3.5" />
+            <AgentGlyph agent={b.agent} className="size-3 sm:size-3.5" />
             <span className="text-fg">{b.name}</span>
             <span className={`hidden items-center gap-1 sm:inline-flex ${s.tone}`}>
               <span className={`size-1.5 rounded-full ${s.dot}`} />
@@ -246,7 +246,7 @@ export function Worktrees() {
   })
 
   return (
-    <section id="worktrees" className="relative py-24 sm:py-32">
+    <section id="worktrees" className="relative py-16 sm:py-32">
       <div className="mx-auto max-w-[1240px] px-5 sm:px-8">
         <SectionHead
           index="02"
@@ -260,8 +260,8 @@ export function Worktrees() {
         />
 
         <div ref={ref} className="grid grid-cols-1 gap-5 lg:grid-cols-12">
-          <div className="glass flex flex-col justify-between p-5 sm:p-7 lg:col-span-7">
-            <div className="mb-6 flex items-center justify-between font-mono text-[11px] text-faint">
+          <div className="glass flex flex-col justify-between p-4 sm:p-7 lg:col-span-7">
+            <div className="mb-4 flex items-center justify-between font-mono text-[11px] text-faint sm:mb-6">
               <span>acme-web · branch graph</span>
               <span className="hidden sm:inline">git worktree list → 4</span>
             </div>
@@ -275,9 +275,9 @@ export function Worktrees() {
         <div className="mt-5 grid grid-cols-1 gap-5 lg:grid-cols-12">
           <Reveal className="lg:col-span-5">
             <div className="glass h-full overflow-hidden">
-              <div className="flex items-center justify-between border-b border-line px-4 py-3 font-mono text-[11px] text-faint">
-                <span>vshu.yaml</span>
-                <span>runs on every new worktree</span>
+              <div className="flex items-center justify-between gap-2 border-b border-line px-4 py-3 font-mono text-[11px] text-faint">
+                <span className="shrink-0">vshu.yaml</span>
+                <span className="truncate">runs on every new worktree</span>
               </div>
               <pre className="overflow-x-auto p-5 font-mono text-[12.5px] leading-6 text-fg">
                 <span className="text-accent-hi">scripts</span>:{'\n'}
