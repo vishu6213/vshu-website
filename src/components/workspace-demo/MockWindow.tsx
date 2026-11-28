@@ -19,7 +19,7 @@ const TONE: Record<Tone, string> = {
   tool: 'text-accent',
   cmd: 'text-fg',
 }
-const pop = 'animate-[line-in_.28s_ease-out]'
+const pop = 'animate-[line-in_.22s_ease-out]'
 const menu = 'rounded-xl border border-line-strong bg-[#0d1016]/95 shadow-[0_24px_48px_-12px_rgba(0,0,0,0.9)]'
 
 function Sidebar({ d, reg }: { d: Demo; reg: Reg }) {
@@ -36,8 +36,9 @@ function Sidebar({ d, reg }: { d: Demo; reg: Reg }) {
       </div>
       <div className="mt-3 px-2 font-mono text-[10px] tracking-[0.18em] text-faint">BOTS</div>
       <div
+        ref={reg('bot-ci')}
         className={`mt-1.5 rounded-lg border px-2.5 py-2 transition-[border-color,background-color,box-shadow] duration-300 ${
-          d.botFiring ? 'border-accent/60 bg-accent/10 shadow-[0_0_24px_-6px_rgba(169,191,223,0.6)]' : 'border-white/[0.06] bg-white/[0.02]'
+          d.botFiring ? 'border-accent/70 bg-accent/15 shadow-[0_0_24px_-4px_rgba(169,191,223,0.75)]' : 'border-white/[0.06] bg-white/[0.02]'
         }`}
       >
         <div className="flex items-center gap-2 text-[12px] text-white">
@@ -49,7 +50,7 @@ function Sidebar({ d, reg }: { d: Demo; reg: Reg }) {
       </div>
       <div className="mt-3 flex items-center px-2">
         <span className="font-mono text-[10px] tracking-[0.18em] text-faint">PROJECTS</span>
-        <span ref={reg('new-wt')} className="ml-auto grid size-5 place-items-center rounded-md text-[14px] text-dim">
+        <span ref={reg('new-wt')} className="ml-auto grid size-5 place-items-center rounded-md border border-white/10 bg-white/[0.04] text-[14px] text-white">
           +
         </span>
       </div>
@@ -59,14 +60,14 @@ function Sidebar({ d, reg }: { d: Demo; reg: Reg }) {
           <div
             key={w.branch}
             ref={reg(`wt-${w.branch}`)}
-            className={`${pop} rounded-lg border px-2.5 py-1.5 transition-colors duration-300 ${
-              d.active === i ? 'border-white/15 bg-white/[0.07]' : 'border-transparent'
+            className={`${pop} rounded-lg border px-2.5 py-1.5 transition-colors duration-200 ${
+              d.active === i ? 'border-white/20 bg-white/[0.08]' : 'border-transparent'
             }`}
           >
             <div className="flex items-center gap-2">
               <span className={`size-2 shrink-0 rounded-full ${DOT[w.status]}`} />
               <span className="truncate font-mono text-[11px] text-fg">{w.branch}</span>
-              {w.bot && <span className="ml-auto rounded bg-accent/15 px-1 font-mono text-[9px] text-accent-hi">bot</span>}
+              {w.bot && <span className="ml-auto rounded bg-accent/20 px-1 font-mono text-[9px] text-accent-hi">bot</span>}
             </div>
             {w.agent && (
               <div className="mt-0.5 flex items-center gap-1.5 pl-4 text-[10.5px] text-faint">
@@ -140,15 +141,27 @@ function Browser({ d, reg }: { d: Demo; reg: Reg }) {
 function PaneView({ pane, d, reg, big }: { pane: Pane; d: Demo; reg: Reg; big?: boolean }) {
   const wt = d.worktrees.find((w) => w.branch === pane.branch)
   const label = pane.kind === 'browser' ? 'Browser' : pane.kind === 'terminal' ? 'Terminal' : pane.kind === 'diff' ? 'Diff' : 'Chat'
+  const showSplitTerm = pane.id === 'fix/pty-resize' && d.splitTerminal
+
   return (
-    <div ref={reg(`pane-${pane.id}`)} className={`${pop} flex min-h-0 flex-col overflow-hidden rounded-xl border border-white/[0.07] bg-[#07090d]/80`}>
+    <div ref={reg(`pane-${pane.id}`)} className={`${pop} flex min-h-0 flex-col overflow-hidden rounded-xl border border-white/[0.08] bg-[#07090d]/85`}>
       <div className="flex h-8 shrink-0 items-center gap-2 border-b border-white/[0.06] px-3 text-[11px]">
         <AgentGlyph agent={pane.agent} className="size-3.5" />
         <span className="text-white">{label}</span>
         <span className="truncate font-mono text-[10px] text-faint">{pane.branch}</span>
-        {wt && <span className={`ml-auto size-1.5 shrink-0 rounded-full ${DOT[wt.status]}`} />}
+        {pane.id === 'fix/pty-resize' && (
+          <span
+            ref={reg('split-term')}
+            className={`ml-auto rounded px-1.5 py-0.5 font-mono text-[9.5px] ${
+              d.splitTerminal ? 'bg-accent/20 text-accent-hi' : 'bg-white/[0.06] text-dim'
+            }`}
+          >
+            ⊞ split pty
+          </span>
+        )}
+        {wt && <span className={`${pane.id === 'fix/pty-resize' ? '' : 'ml-auto'} size-1.5 shrink-0 rounded-full ${DOT[wt.status]}`} />}
       </div>
-      <div className={`relative min-h-0 flex-1 overflow-hidden ${big ? 'p-5' : 'p-3'}`}>
+      <div className={`relative flex min-h-0 flex-1 flex-col justify-between overflow-hidden ${big ? 'p-5' : 'p-3'}`}>
         {pane.kind === 'browser' ? (
           <Browser d={d} reg={reg} />
         ) : pane.kind === 'diff' ? (
@@ -156,24 +169,54 @@ function PaneView({ pane, d, reg, big }: { pane: Pane; d: Demo; reg: Reg; big?: 
             <div className="mb-1 text-faint">src/cart/vat.ts</div>
             <div className="text-dim">  export function withVat(total: number, discount = 0) {'{'}</div>
             <div className="bg-bad/10 text-bad">-   return total * 1.19 - discount</div>
-            <div className="bg-[#7fd1a4]/10 text-[#7fd1a4]">+   const net = Math.max(total - discount, 0)</div>
+            <div ref={reg('diff-line')} className="bg-[#7fd1a4]/10 text-[#7fd1a4]">
+              +   const net = Math.max(total - discount, 0)
+            </div>
             <div className="bg-[#7fd1a4]/10 text-[#7fd1a4]">+   return round2(net * 1.19)</div>
+            {d.diffNote && (
+              <div className={`${pop} my-1 rounded border border-accent/40 bg-accent/15 px-2.5 py-0.5 font-sans text-[11px] text-accent-hi`}>
+                💬 Note pinned: {d.diffNote}
+              </div>
+            )}
             <div className="text-dim">  {'}'}</div>
-            <div className="mt-5 flex gap-2 font-sans">
+            <div className="mt-4 flex gap-2 font-sans">
               <span
                 ref={reg('merge')}
-                className={`rounded-lg px-3 py-1 text-[12px] ${d.merged ? 'bg-[#7fd1a4]/20 text-[#7fd1a4]' : 'bg-[linear-gradient(180deg,#fff,#cfd6e0)] text-black'}`}
+                className={`rounded-lg px-3 py-1 text-[12px] font-medium ${
+                  d.merged ? 'bg-[#7fd1a4]/20 text-[#7fd1a4]' : 'bg-[linear-gradient(180deg,#fff,#cfd6e0)] text-black'
+                }`}
               >
                 {d.merged ? '✓ Merged into main' : 'Merge'}
               </span>
               <span className="rounded-lg border border-white/10 px-3 py-1 text-[12px] text-dim">Comment</span>
             </div>
           </div>
+        ) : showSplitTerm ? (
+          <div className="grid h-full grid-cols-2 gap-2 divide-x divide-white/[0.08]">
+            <div className="min-w-0 pr-1">
+              <Lines lines={pane.lines} />
+            </div>
+            <div className={`${pop} min-w-0 pl-2 font-mono text-[10.5px] leading-[1.45]`}>
+              <div className="text-dim">$ vitest --watch pty</div>
+              <div className="text-[#7fd1a4]">✓ 14/14 pty locks</div>
+              <div className="text-faint">watching 3 files...</div>
+            </div>
+          </div>
         ) : (
           <>
             <Lines lines={pane.lines} />
+            {pane.kind === 'chat' && !d.split && (
+              <div className="mt-3 flex items-center gap-2 rounded-lg border border-white/12 bg-black/50 px-2.5 py-1.5 text-[11px]">
+                <span ref={reg('composer')} className="flex-1 truncate text-fg">
+                  {d.composerText || <span className="text-faint">Ask Claude, @ files, / commands...</span>}
+                </span>
+                <span ref={reg('chat-send')} className="grid size-5 shrink-0 place-items-center rounded bg-white text-[10px] font-bold text-black">
+                  ↑
+                </span>
+              </div>
+            )}
             {pane.kind === 'chat' && d.worktrees.find((w) => w.branch === pane.branch)?.status === 'done' && (
-              <span ref={reg('review')} className={`${pop} mt-2 inline-block rounded-md border border-white/15 bg-white/[0.06] px-2 py-0.5 text-[11px] text-white`}>
+              <span ref={reg('review')} className={`${pop} mt-2 inline-block w-fit rounded-md border border-white/20 bg-white/[0.08] px-2.5 py-0.5 text-[11px] text-white`}>
                 ± Review diff
               </span>
             )}
@@ -203,7 +246,9 @@ function Center({ d, reg }: { d: Demo; reg: Reg }) {
         )}
         <span
           ref={reg('split')}
-          className={`ml-auto rounded-lg px-2 py-1 font-mono text-[11px] ${d.split ? 'bg-accent/15 text-accent-hi' : 'text-dim'}`}
+          className={`ml-auto rounded-lg border px-2 py-1 font-mono text-[11px] transition ${
+            d.split ? 'border-accent/40 bg-accent/15 text-accent-hi' : 'border-white/10 text-dim'
+          }`}
         >
           ⊞ split
         </span>
@@ -243,7 +288,7 @@ function Center({ d, reg }: { d: Demo; reg: Reg }) {
                 </div>
                 <div className="mt-1 font-mono text-[10.5px] text-dim">fix/pty-resize · apply 1 migration?</div>
                 <div className="mt-2.5 flex gap-2 text-[11px]">
-                  <span ref={reg('approve')} className="rounded-md bg-[linear-gradient(180deg,#fff,#cfd6e0)] px-2.5 py-1 text-black">
+                  <span ref={reg('approve')} className="rounded-md bg-[linear-gradient(180deg,#fff,#cfd6e0)] px-2.5 py-1 font-medium text-black">
                     Approve
                   </span>
                   <span className="rounded-md border border-white/10 px-2.5 py-1 text-dim">Open</span>
@@ -283,7 +328,7 @@ export function MockWindow({ d, reg }: { d: Demo; reg: Reg }) {
         </div>
       </div>
       <div className="flex h-7 shrink-0 items-center gap-4 border-t border-white/[0.06] px-4 font-mono text-[10.5px] text-faint">
-        <span>{d.worktrees.length - 1} agents</span>
+        <span>{Math.max(0, d.worktrees.length - 1)} agents</span>
         <span className={count('running') ? 'text-accent-hi' : ''}>{count('running')} running</span>
         <span className={count('needs') ? 'text-warn' : ''}>{count('needs')} needs you</span>
         <span className={count('done') ? 'text-[#7fd1a4]' : ''}>{count('done')} done</span>
