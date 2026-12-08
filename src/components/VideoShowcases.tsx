@@ -103,9 +103,9 @@ function ShowcaseRow({ item }: { item: ShowcaseSpec }) {
   const progress = Math.min(100, Math.max(0, (currentTime / item.duration) * 100))
 
   return (
-    <section id={item.id} className="relative py-12 sm:py-20">
+    <section id={item.id} className="relative py-10 sm:py-20">
       <div className="mx-auto max-w-[1240px] px-5 sm:px-8">
-        <div className="grid grid-cols-1 items-center gap-8 lg:grid-cols-12 lg:gap-12">
+        <div className="grid grid-cols-1 items-center gap-6 sm:gap-8 lg:grid-cols-12 lg:gap-12">
           {/* Editorial copy column */}
           <Reveal className={`lg:col-span-5 ${item.reverse ? 'lg:order-2' : ''}`}>
             <p className="font-mono text-[11px] tracking-[0.14em] text-faint uppercase">
@@ -131,9 +131,9 @@ function ShowcaseRow({ item }: { item: ShowcaseSpec }) {
           {/* Compact Obsidian video frame */}
           <Reveal className={`lg:col-span-7 ${item.reverse ? 'lg:order-1' : ''}`}>
             <div
-              className={`overflow-hidden rounded-2xl border border-line bg-[#06070a]/95 ${item.glowClass}`}
+              className={`overflow-hidden rounded-xl border border-line bg-[#06070a]/95 sm:rounded-2xl ${item.glowClass}`}
             >
-              <div className="flex items-center justify-between gap-3 border-b border-line bg-white/[0.025] px-4 py-2.5">
+              <div className="flex items-center justify-between gap-2 border-b border-line bg-white/[0.025] px-3 py-2 sm:gap-3 sm:px-4 sm:py-2.5">
                 <div className="flex min-w-0 items-center gap-2.5">
                   <div className="flex shrink-0 items-center gap-1.5" aria-hidden="true">
                     <span className="size-2 rounded-full bg-white/15" />

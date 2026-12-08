@@ -137,15 +137,41 @@ export function FooterBloom() {
     let fontSize = 320
     let width = 1240
     let height = 520
+    let isCompact = false
 
     const getFont = (sz: number) => `600 ${sz}px "Bricolage Grotesque", "Geist", ui-sans-serif, system-ui, sans-serif`
 
     function layout() {
       if (!wrap || !canvas || !ctx) return
       const rect = wrap.getBoundingClientRect()
-      width = Math.max(300, rect.width)
-      fontSize = Math.min(Math.max(96, window.innerWidth * 0.36), 552)
-      const headRoom = Math.max(120, fontSize * 0.48)
+      width = Math.max(260, rect.width)
+      isCompact = window.innerWidth < 640
+      fontSize = Math.min(Math.max(84, window.innerWidth * 0.34), 552)
+
+      ctx.font = getFont(fontSize)
+      let track = fontSize * -0.06
+      const widths: number[] = []
+      let totalW = 0
+      for (let i = 0; i < nodes.length; i++) {
+        const cw = ctx.measureText(nodes[i].ch).width
+        widths.push(cw)
+        totalW += cw + (i < nodes.length - 1 ? track : 0)
+      }
+      // Leave horizontal breathing room on mobile so outer poppies never clip
+      const maxWidthRatio = isCompact ? 0.86 : 0.94
+      if (totalW > width * maxWidthRatio) {
+        const ratio = (width * maxWidthRatio) / totalW
+        fontSize *= ratio
+        ctx.font = getFont(fontSize)
+        track = fontSize * -0.06
+        totalW = 0
+        for (let i = 0; i < nodes.length; i++) {
+          widths[i] = ctx.measureText(nodes[i].ch).width
+          totalW += widths[i] + (i < nodes.length - 1 ? track : 0)
+        }
+      }
+
+      const headRoom = Math.max(isCompact ? 115 : 130, fontSize * (isCompact ? 0.62 : 0.5))
       const visibleTextH = fontSize * 0.78
       height = Math.round(headRoom + visibleTextH)
 
@@ -155,35 +181,13 @@ export function FooterBloom() {
       canvas.height = Math.floor(height * dpr)
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0)
 
-      ctx.font = getFont(fontSize)
-      const track = fontSize * -0.06
-      const widths: number[] = []
-      let totalW = 0
-      for (let i = 0; i < nodes.length; i++) {
-        const cw = ctx.measureText(nodes[i].ch).width
-        widths.push(cw)
-        totalW += cw + (i < nodes.length - 1 ? track : 0)
-      }
-      if (totalW > width * 0.96) {
-        const ratio = (width * 0.96) / totalW
-        fontSize *= ratio
-        ctx.font = getFont(fontSize)
-        const track2 = fontSize * -0.06
-        totalW = 0
-        for (let i = 0; i < nodes.length; i++) {
-          widths[i] = ctx.measureText(nodes[i].ch).width
-          totalW += widths[i] + (i < nodes.length - 1 ? track2 : 0)
-        }
-      }
-
       let x = Math.max(0, (width - totalW) / 2)
       const y = height + fontSize * 0.03
-      const finalTrack = fontSize * -0.06
       for (let i = 0; i < nodes.length; i++) {
         nodes[i].x = x
         nodes[i].y = y
         nodes[i].w = widths[i]
-        x += widths[i] + finalTrack
+        x += widths[i] + track
       }
     }
 
@@ -455,16 +459,18 @@ export function FooterBloom() {
               }
             }
 
+            const spread = isCompact ? 0.72 : 1
+            const ang = -Math.PI / 2 + (stem.angle + Math.PI / 2) * spread
             const len = stem.len * scale * growP
-            const dx = Math.cos(stem.angle)
-            const dy = Math.sin(stem.angle)
+            const dx = Math.cos(ang)
+            const dy = Math.sin(ang)
             const px = -dy
             const py = dx
-            const tipX = ox + dx * len + (birthSway + breeze) * 0.85 + leanX
+            const tipX = ox + dx * len + (birthSway + breeze) * 0.85 * spread + leanX
             const tipY = oy + dy * len + leanY
             const boil = ((boilTick + stem.petalSeed) % 3) - 1
-            const b1 = stem.bend * scale * growP + boil * 0.45
-            const b2 = stem.bend2 * scale * growP - boil * 0.4
+            const b1 = stem.bend * scale * growP * spread + boil * 0.45
+            const b2 = stem.bend2 * scale * growP * spread - boil * 0.4
             const c1x = ox + dx * len * 0.34 + px * b1 + (birthSway + breeze) * 0.25 + leanX * 0.25
             const c1y = oy + dy * len * 0.34 + py * b1 + leanY * 0.25
             const c2x = ox + dx * len * 0.68 + px * b2 + (birthSway + breeze) * 0.65 + leanX * 0.65
@@ -602,6 +608,8 @@ export function FooterBloom() {
 
     layout()
     document.fonts?.load('600 120px "Bricolage Grotesque"').then(layout)
+    const ro = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(layout) : null
+    ro?.observe(wrap)
     window.addEventListener('resize', layout)
     canvas.addEventListener('pointermove', onMove)
     canvas.addEventListener('pointerleave', onLeave)
@@ -611,6 +619,7 @@ export function FooterBloom() {
     return () => {
       cancelAnimationFrame(rafId)
       observer.disconnect()
+      ro?.disconnect()
       window.removeEventListener('resize', layout)
       canvas.removeEventListener('pointermove', onMove)
       canvas.removeEventListener('pointerleave', onLeave)
@@ -620,7 +629,7 @@ export function FooterBloom() {
 
   return (
     <div ref={wrapRef} className="relative mx-auto w-full max-w-[1240px] overflow-hidden px-5 sm:px-8" aria-hidden="true">
-      <canvas ref={canvasRef} className="block h-full w-full cursor-pointer" />
+      <canvas ref={canvasRef} className="block h-full w-full cursor-pointer touch-pan-y" />
     </div>
   )
 }

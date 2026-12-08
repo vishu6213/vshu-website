@@ -17,7 +17,7 @@ const ORBIT_AGENTS = [
     name: 'OpenCode',
     status: 'chrome · Live session active',
     dot: 'bg-sky-400 shadow-[0_0_8px_rgba(56,189,248,0.75)]',
-    pos: 'top-[18%] -right-2 sm:-right-4',
+    pos: 'top-[18%] right-0 sm:-right-4',
     tx: 88,
     ty: 24,
   },
@@ -26,7 +26,7 @@ const ORBIT_AGENTS = [
     name: 'Gemini',
     status: 'api · Schema updated',
     dot: 'bg-cyan-400 shadow-[0_0_8px_rgba(34,211,238,0.75)]',
-    pos: 'bottom-[22%] -right-2 sm:-right-4',
+    pos: 'bottom-[22%] right-0 sm:-right-4',
     tx: 88,
     ty: 72,
   },
@@ -44,7 +44,7 @@ const ORBIT_AGENTS = [
     name: 'Codex',
     status: 'feat/auth · Diff ready',
     dot: 'bg-emerald-400 shadow-[0_0_8px_rgba(52,211,153,0.75)]',
-    pos: 'bottom-[22%] -left-2 sm:-left-4',
+    pos: 'bottom-[22%] left-0 sm:-left-4',
     tx: 12,
     ty: 72,
   },
@@ -53,7 +53,7 @@ const ORBIT_AGENTS = [
     name: 'Copilot +30',
     status: '35+ CLIs · All ready',
     dot: 'bg-indigo-400 shadow-[0_0_8px_rgba(129,140,248,0.75)]',
-    pos: 'top-[18%] -left-2 sm:-left-4',
+    pos: 'top-[18%] left-0 sm:-left-4',
     tx: 12,
     ty: 24,
   },
@@ -494,7 +494,7 @@ export function OrbitMark() {
             whileTap={{ scale: 0.96 }}
             animate={reduced ? undefined : { y: [0, idx % 2 === 0 ? -3 : 3, 0] }}
             transition={{ duration: 3.6 + idx * 0.4, repeat: Infinity, ease: 'easeInOut' }}
-            className={`absolute z-30 inline-flex cursor-pointer items-center gap-2 rounded-full border px-3 py-1 font-mono text-[10.5px] shadow-[inset_0_1px_0_rgba(255,255,255,0.09)] backdrop-blur-md transition-colors ${agent.pos} ${
+            className={`absolute z-30 inline-flex cursor-pointer items-center gap-1.5 rounded-full border px-2 py-0.5 font-mono text-[10px] shadow-[inset_0_1px_0_rgba(255,255,255,0.09)] backdrop-blur-md transition-colors sm:gap-2 sm:px-3 sm:py-1 sm:text-[10.5px] ${agent.pos} ${
               selected
                 ? 'border-white/35 bg-white/14 text-white shadow-[0_0_22px_-4px_rgba(219,229,244,0.45),inset_0_1px_0_rgba(255,255,255,0.18)]'
                 : 'border-line bg-black/80 text-dim hover:border-white/25 hover:text-white'
@@ -515,7 +515,7 @@ export function OrbitMark() {
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -6 }}
             transition={{ duration: 0.22, ease: [0.16, 1, 0.3, 1] }}
-            className="inline-flex items-center gap-2 rounded-full border border-line-strong bg-black/85 px-3.5 py-1 font-mono text-[10.5px] text-dim shadow-[inset_0_1px_0_rgba(255,255,255,0.08)] backdrop-blur-md"
+            className="inline-flex max-w-[92vw] items-center gap-2 truncate rounded-full border border-line-strong bg-black/85 px-3 py-1 font-mono text-[10px] text-dim shadow-[inset_0_1px_0_rgba(255,255,255,0.08)] backdrop-blur-md sm:px-3.5 sm:text-[10.5px]"
           >
             <span className={`size-1.5 rounded-full ${ORBIT_AGENTS[activeAgent].dot}`} />
             <span className="font-medium text-white">{ORBIT_AGENTS[activeAgent].name}</span>
