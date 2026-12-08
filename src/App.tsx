@@ -8,6 +8,7 @@ import { Hero } from './components/Hero'
 import { LiveFeatures } from './components/LiveFeatures'
 import { Nav } from './components/Nav'
 import { Remote } from './components/Remote'
+import { VideoShowcases } from './components/VideoShowcases'
 import { Workspace } from './components/Workspace'
 import { Worktrees } from './components/Worktrees'
 
@@ -32,6 +33,7 @@ export function App() {
       <main>
         <Hero />
         <LiveFeatures />
+        <VideoShowcases />
         <Workspace />
         <Worktrees />
         <BrowserAgent />

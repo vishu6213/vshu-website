@@ -1,5 +1,6 @@
 import { Plus } from 'lucide-react'
 import { LINKS, useLatestInstallerUrl } from '../lib/links'
+import { FooterBloom } from './FooterBloom'
 import { DownloadButton, Reveal, SectionHead } from './ui'
 
 const YEAR = new Date().getFullYear()
@@ -156,11 +157,7 @@ export function Footer() {
           </nav>
         ))}
       </div>
-      <div className="mx-auto max-w-[1240px] overflow-hidden px-5 sm:px-8" aria-hidden="true">
-        <div className="chrome -mb-[0.22em] font-display text-[clamp(6rem,36vw,34.5rem)] leading-none font-semibold tracking-[-0.06em] opacity-90 select-none">
-          vshu
-        </div>
-      </div>
+      <FooterBloom />
       <div className="border-t border-line">
         <div className="mx-auto flex max-w-[1240px] flex-wrap items-center justify-between gap-3 px-5 py-6 font-mono text-[11px] text-faint sm:px-8">
           <span>© {YEAR} Vshu · MIT</span>
