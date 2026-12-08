@@ -1,41 +1,41 @@
 import { Plus } from 'lucide-react'
-import { LINKS } from '../lib/links'
-import { DownloadButton, GithubButton, Reveal, SectionHead } from './ui'
+import { LINKS, useLatestInstallerUrl } from '../lib/links'
+import { DownloadButton, Reveal, SectionHead } from './ui'
 
 const YEAR = new Date().getFullYear()
 
 const FAQ = [
   {
     q: 'What is Vshu, exactly?',
-    a: "A desktop IDE built around running several coding agents at the same time. Each task gets its own git worktree with its own chat or terminal, browser and diff, so agents work in parallel without touching each other's files. It's an Electron + TypeScript app.",
+    a: "A fast desktop IDE built for running multiple AI coding agents in parallel. Every task gets its own isolated Git worktree with its own Native Chat or live terminal, built-in browser, and unified diff viewer — so agents work side by side without ever overwriting each other's files.",
   },
   {
     q: 'Do I need another AI subscription?',
-    a: 'No. Vshu launches the agent CLIs you already have installed (Claude Code, Codex, OpenCode and the rest) under your own accounts. Vshu itself is free, MIT-licensed, and adds nothing on top of what your providers charge.',
+    a: 'No. Vshu connects to the agent CLIs you already use (Claude Code, Codex, OpenCode, Antigravity, Gemini CLI, and 35+ more) under your own accounts. Vshu adds zero model markup and includes a 1-click CLI installer for supported agents.',
+  },
+  {
+    q: 'How does Vshu automate Chrome and web apps?',
+    a: 'Vshu ships with both an embedded localhost browser and a live-cursor Chrome Extension. Once connected, any agent — including Claude, OpenCode, and Antigravity — can navigate, inspect elements, click, and test your live logged-in Chrome tabs right away.',
   },
   {
     q: 'Is a worktree a sandbox?',
-    a: "No, and it's worth being clear about. A worktree is an isolated checkout, not a security boundary: an agent can still reach whatever its process can. New launches pre-fill each agent's permission-bypass flag; choose Manual under Settings → Agents → Agent Permissions if you want to approve actions.",
+    a: 'A Git worktree isolates files and branches on disk so parallel agents never collide, though processes still run on your machine. You can choose Automatic or Manual approval under Settings → Agents → Agent Permissions anytime.',
   },
   {
-    q: 'What happens to my repo?',
-    a: 'Worktrees are ordinary git worktrees on disk. You can cd into one and use git as usual. A vshu.yaml in the repo root can run setup (copy .env files, install dependencies) every time a worktree is created.',
+    q: 'What happens to my repository?',
+    a: 'Worktrees are standard Git checkouts on disk — you can open or commit from them normally. Add a vshu.yaml in your repo root to automatically copy .env files or install dependencies whenever a new worktree spins up.',
   },
   {
     q: 'Chat view or terminal view?',
-    a: "Both. Chat view shows tool calls, diagrams and code blocks with @ file mentions and / commands. Terminal view is the agent's own TUI in a real PTY. Set a default, override it per agent, or switch a single tab.",
+    a: "Both, and you can split them side by side. Native Chat renders structured tool calls, diffs, and diagrams with @ file mentions and / commands, while Terminal view runs the agent's full interactive PTY.",
   },
   {
-    q: 'Which platforms does it run on?',
-    a: 'The installer is for Windows. It installs per-user, needs no admin rights, and adds Start menu and desktop shortcuts. Linux work runs through WSL, and SSH hosts or a remote Vshu server can do the heavy lifting elsewhere.',
+    q: 'How do installation and updates work on Windows?',
+    a: 'Click Download for Windows to get the per-user installer — no admin rights needed. After install, Vshu checks public releases automatically, verifies SHA-512 checksums, and updates itself in one click.',
   },
   {
-    q: 'Why does Windows SmartScreen warn me?',
-    a: 'Builds are not code-signed yet, so the first run may show "Windows protected your PC". Click More info, then Run anyway. After that Vshu updates itself from GitHub Releases, verifies the SHA-512 of every download, and does not show the prompt again.',
-  },
-  {
-    q: 'Can I check on agents from my phone?',
-    a: 'Yes, with the mobile companion (beta). Pair it with your desktop to see every worktree and its status, read recent scrollback, type into a terminal, and approve or deny what an agent wants to run.',
+    q: 'Can I monitor and control agents from my phone?',
+    a: 'Yes, with Vshu Mobile (Android APK). Scan the QR code in Settings → Mobile over LAN or Tailscale to watch live agent output, review diffs, and approve or reply from your phone.',
   },
 ]
 
@@ -53,9 +53,9 @@ export function Faq() {
           }
           lede={
             <>
-              Something missing? Open an issue on{' '}
-              <a href={LINKS.issues} target="_blank" rel="noreferrer" className="text-fg underline decoration-line-strong underline-offset-4 hover:decoration-white">
-                GitHub
+              Want to see what changed? Check the latest{' '}
+              <a href={LINKS.releases} target="_blank" rel="noreferrer" className="text-fg underline decoration-line-strong underline-offset-4 hover:decoration-white">
+                release notes
               </a>
               .
             </>
@@ -91,11 +91,10 @@ export function FinalCta() {
             Give every task <span className="chrome">its own agent.</span>
           </h2>
           <p className="mx-auto mt-5 max-w-lg text-[15px] leading-relaxed text-dim sm:mt-6 sm:text-[16px]">
-            Free and open source. Per-user Windows installer, no admin rights. Updates itself from GitHub Releases.
+            Free for Windows. Per-user installer, no admin rights. Automatic SHA-512 verified updates.
           </p>
           <div className="mt-7 flex flex-col items-stretch justify-center gap-3 sm:mt-9 sm:flex-row sm:flex-wrap sm:items-center">
             <DownloadButton size="lg" className="w-full sm:w-auto" />
-            <GithubButton size="lg" label="Star on GitHub" className="w-full sm:w-auto" />
           </div>
         </Reveal>
       </div>
@@ -104,11 +103,12 @@ export function FinalCta() {
 }
 
 export function Footer() {
+  const downloadUrl = useLatestInstallerUrl()
   const cols = [
     {
       title: 'Product',
       links: [
-        ['Download', LINKS.download],
+        ['Download', downloadUrl],
         ['Release notes', LINKS.releases],
         ['Workspace', '#workspace'],
         ['Browser', '#browser'],
@@ -116,11 +116,12 @@ export function Footer() {
       ],
     },
     {
-      title: 'Source',
+      title: 'Explore',
       links: [
-        ['GitHub', LINKS.github],
-        ['Issues', LINKS.issues],
-        ['MIT License', LINKS.license],
+        ['Worktrees', '#worktrees'],
+        ['Bots', '#bots'],
+        ['Agents', '#agents'],
+        ['FAQ', '#faq'],
       ],
     },
   ]

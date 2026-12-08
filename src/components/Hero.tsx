@@ -2,7 +2,7 @@ import { motion } from 'framer-motion'
 import { useReduced } from '../lib/motion'
 import { AgentLanes } from './AgentLanes'
 import { OrbitMark } from './OrbitMark'
-import { DownloadButton, GithubButton } from './ui'
+import { DownloadButton } from './ui'
 
 const ease = [0.2, 0.7, 0.2, 1] as const
 
@@ -36,7 +36,7 @@ export function Hero() {
                 Desktop IDE for coding agents
               </span>
               <span className="hidden sm:inline">/</span>
-              <span>Windows · open source · MIT</span>
+              <span>Windows 10 &amp; 11 · Parallel AI IDE</span>
             </motion.p>
 
             <h1 className="font-display text-[clamp(2.15rem,8.4vw,2.75rem)] leading-[0.95] font-semibold text-white sm:text-[clamp(2.5rem,6.1vw,5.5rem)] sm:leading-[0.93] lg:whitespace-nowrap">
@@ -58,7 +58,6 @@ export function Hero() {
 
             <motion.div {...rise(0.42)} className="mt-7 flex flex-col gap-3 sm:mt-9 sm:flex-row sm:flex-wrap sm:items-center">
               <DownloadButton size="lg" className="w-full sm:w-auto" />
-              <GithubButton size="lg" className="w-full sm:w-auto" />
             </motion.div>
 
             <motion.p {...rise(0.5)} className="mt-4 font-mono text-[11.5px] text-faint sm:mt-5">

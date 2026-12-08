@@ -1,6 +1,6 @@
 import { motion } from 'framer-motion'
 import type { ReactNode } from 'react'
-import { LINKS } from '../lib/links'
+import { useLatestInstallerUrl } from '../lib/links'
 import { useReduced } from '../lib/motion'
 
 export function GithubIcon({ className = 'size-4' }: { className?: string }) {
@@ -36,12 +36,12 @@ export function AgentGlyph({ agent, className = 'size-5' }: { agent: string; cla
 }
 
 export function DownloadButton({ size = 'md', className = '' }: { size?: 'md' | 'lg'; className?: string }) {
-  const pad = size === 'lg' ? 'h-12 px-5 text-[14.5px] sm:h-13 sm:px-6 sm:text-[15px]' : 'h-11 px-5 text-sm'
+  const downloadUrl = useLatestInstallerUrl()
+  const pad = size === 'lg' ? 'h-12 px-6 text-[14.5px] sm:h-13 sm:px-7 sm:text-[15px]' : 'h-11 px-5 text-sm'
   return (
     <a
-      href={LINKS.download}
-      target="_blank"
-      rel="noreferrer"
+      href={downloadUrl}
+      download
       className={`group relative inline-flex items-center justify-center gap-2.5 overflow-hidden rounded-full bg-[linear-gradient(180deg,#ffffff,#d5dbe4)] font-medium text-black shadow-[inset_0_-1px_0_rgba(0,0,0,0.25),0_10px_40px_-12px_rgba(219,229,244,0.55)] transition-transform duration-200 hover:-translate-y-px ${pad} ${className}`}
     >
       <WindowsIcon className="size-4" />
@@ -50,29 +50,6 @@ export function DownloadButton({ size = 'md', className = '' }: { size?: 'md' | 
         aria-hidden="true"
         className="pointer-events-none absolute inset-y-0 left-0 w-1/3 -translate-x-[150%] skew-x-[-18deg] bg-white/70 blur-[2px] transition-transform duration-700 group-hover:translate-x-[380%]"
       />
-    </a>
-  )
-}
-
-export function GithubButton({
-  size = 'md',
-  label = 'Source on GitHub',
-  className = '',
-}: {
-  size?: 'md' | 'lg'
-  label?: string
-  className?: string
-}) {
-  const pad = size === 'lg' ? 'h-12 px-5 text-[14.5px] sm:h-13 sm:px-6 sm:text-[15px]' : 'h-11 px-5 text-sm'
-  return (
-    <a
-      href={LINKS.github}
-      target="_blank"
-      rel="noreferrer"
-      className={`inline-flex items-center justify-center gap-2.5 rounded-full border border-line-strong bg-white/[0.03] font-medium text-fg transition-colors hover:border-white/30 hover:bg-white/[0.06] ${pad} ${className}`}
-    >
-      <GithubIcon className="size-4" />
-      {label}
     </a>
   )
 }

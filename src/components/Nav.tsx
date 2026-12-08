@@ -1,7 +1,7 @@
 import { Menu, X } from 'lucide-react'
 import { useEffect, useState } from 'react'
-import { LINKS } from '../lib/links'
-import { GithubIcon, WindowsIcon } from './ui'
+import { LINKS, useLatestInstallerUrl } from '../lib/links'
+import { WindowsIcon } from './ui'
 
 const NAV = [
   { href: '#workspace', label: 'Workspace' },
@@ -16,6 +16,7 @@ const NAV = [
 export function Nav() {
   const [scrolled, setScrolled] = useState(false)
   const [open, setOpen] = useState(false)
+  const downloadUrl = useLatestInstallerUrl()
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 12)
@@ -58,18 +59,16 @@ export function Nav() {
 
         <div className="ml-auto flex items-center gap-2">
           <a
-            href={LINKS.github}
+            href={LINKS.releases}
             target="_blank"
             rel="noreferrer"
             className="hidden h-9 items-center gap-2 rounded-full px-3 text-[13.5px] text-dim transition-colors hover:text-white sm:inline-flex"
           >
-            <GithubIcon className="size-4" />
-            GitHub
+            Releases
           </a>
           <a
-            href={LINKS.download}
-            target="_blank"
-            rel="noreferrer"
+            href={downloadUrl}
+            download
             className="inline-flex h-9 items-center gap-1.5 rounded-full bg-white px-3.5 text-[13px] font-medium text-black transition-colors hover:bg-accent-hi sm:gap-2 sm:px-4 sm:text-[13.5px]"
           >
             <WindowsIcon className="size-3.5" />
@@ -108,12 +107,12 @@ export function Nav() {
             ))}
           </ul>
           <a
-            href={LINKS.github}
+            href={LINKS.releases}
             target="_blank"
             rel="noreferrer"
             className="mt-5 inline-flex items-center gap-2 text-sm text-dim"
           >
-            <GithubIcon className="size-4" /> github.com/vishu6213/vshu
+            View latest releases
           </a>
         </div>
       )}
