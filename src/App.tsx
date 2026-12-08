@@ -5,6 +5,7 @@ import { Bots } from './components/Bots'
 import { CliTerminal } from './components/CliTerminal'
 import { Faq, FinalCta, Footer } from './components/Closing'
 import { Hero } from './components/Hero'
+import { LiveFeatures } from './components/LiveFeatures'
 import { Nav } from './components/Nav'
 import { Remote } from './components/Remote'
 import { Workspace } from './components/Workspace'
@@ -30,6 +31,7 @@ export function App() {
       <Nav />
       <main>
         <Hero />
+        <LiveFeatures />
         <Workspace />
         <Worktrees />
         <BrowserAgent />

@@ -163,7 +163,7 @@ export function CliTerminal() {
           label="Terminals & CLI"
           title={
             <>
-              Script the whole IDE <span className="text-dim">from any shell.</span>
+              Script the whole ADE <span className="text-dim">from any shell.</span>
             </>
           }
           lede={

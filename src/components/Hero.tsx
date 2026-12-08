@@ -33,10 +33,10 @@ export function Hero() {
             >
               <span className="inline-flex items-center gap-2 text-accent-hi">
                 <span className="size-1.5 animate-pulse-dot rounded-full bg-accent" />
-                Desktop IDE for coding agents
+                Agentic Development Environment (ADE)
               </span>
               <span className="hidden sm:inline">/</span>
-              <span>Windows 10 &amp; 11 · Parallel AI IDE</span>
+              <span>Windows 10 &amp; 11 · Parallel AI</span>
             </motion.p>
 
             <h1 className="font-display text-[clamp(2.15rem,8.4vw,2.75rem)] leading-[0.95] font-semibold text-white sm:text-[clamp(2.5rem,6.1vw,5.5rem)] sm:leading-[0.93] lg:whitespace-nowrap">
@@ -61,8 +61,31 @@ export function Hero() {
             </motion.div>
 
             <motion.p {...rise(0.5)} className="mt-4 font-mono text-[11.5px] text-faint sm:mt-5">
-              Free. Bring the agent subscriptions you already have — Vshu adds no model markup.
+              Use your existing Claude, Codex, OpenCode, and Gemini accounts — zero model markup.
             </motion.p>
+
+            <motion.div
+              {...rise(0.58)}
+              className="mt-6 flex flex-wrap items-center gap-2.5 sm:mt-7"
+            >
+              {[
+                { label: 'Parallel Git Worktrees', href: '#worktrees', dot: 'bg-emerald-400' },
+                { label: 'Live Chrome Automation', href: '#features', dot: 'bg-sky-400' },
+                { label: 'Multi-Agent Orchestration', href: '#features', dot: 'bg-violet-400' },
+              ].map((pill) => (
+                <motion.a
+                  key={pill.label}
+                  href={pill.href}
+                  whileHover={{ y: -2 }}
+                  whileTap={{ scale: 0.97 }}
+                  transition={{ duration: 0.2, ease: [0.16, 1, 0.3, 1] }}
+                  className="inline-flex items-center gap-2 rounded-full border border-line bg-white/[0.03] px-3.5 py-1.5 font-mono text-[11px] text-dim shadow-[inset_0_1px_0_rgba(255,255,255,0.06)] transition-colors hover:border-white/25 hover:bg-white/[0.06] hover:text-white"
+                >
+                  <span className={`size-1.5 rounded-full ${pill.dot}`} />
+                  {pill.label}
+                </motion.a>
+              ))}
+            </motion.div>
           </div>
 
           <motion.div

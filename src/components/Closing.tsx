@@ -7,7 +7,7 @@ const YEAR = new Date().getFullYear()
 const FAQ = [
   {
     q: 'What is Vshu, exactly?',
-    a: "A fast desktop IDE built for running multiple AI coding agents in parallel. Every task gets its own isolated Git worktree with its own Native Chat or live terminal, built-in browser, and unified diff viewer — so agents work side by side without ever overwriting each other's files.",
+    a: "A fast desktop ADE (Agentic Development Environment) built for running multiple AI coding agents in parallel. Every task gets its own isolated Git worktree with its own Native Chat or live terminal, built-in browser, and unified diff viewer — so agents work side by side without ever overwriting each other's files.",
   },
   {
     q: 'Do I need another AI subscription?',
@@ -31,7 +31,7 @@ const FAQ = [
   },
   {
     q: 'How do installation and updates work on Windows?',
-    a: 'Click Download for Windows to get the per-user installer — no admin rights needed. After install, Vshu checks public releases automatically, verifies SHA-512 checksums, and updates itself in one click.',
+    a: 'Download the Windows installer to get started in seconds. Vshu checks for new releases in the background and keeps itself up to date automatically.',
   },
   {
     q: 'Can I monitor and control agents from my phone?',
@@ -91,7 +91,7 @@ export function FinalCta() {
             Give every task <span className="chrome">its own agent.</span>
           </h2>
           <p className="mx-auto mt-5 max-w-lg text-[15px] leading-relaxed text-dim sm:mt-6 sm:text-[16px]">
-            Free for Windows. Per-user installer, no admin rights. Automatic SHA-512 verified updates.
+            Built for Windows 10 &amp; 11. Your existing agent subscriptions, one unified workspace.
           </p>
           <div className="mt-7 flex flex-col items-stretch justify-center gap-3 sm:mt-9 sm:flex-row sm:flex-wrap sm:items-center">
             <DownloadButton size="lg" className="w-full sm:w-auto" />
@@ -133,7 +133,9 @@ export function Footer() {
             <img src="/assets/vshu-mark.webp" alt="" className="size-8 rounded-lg" width={32} height={32} />
             <span className="font-display text-[19px] font-semibold text-white">vshu</span>
           </div>
-          <p className="mt-4 max-w-sm text-sm leading-relaxed text-dim">An IDE for running many AI coding agents in parallel.</p>
+          <p className="mt-4 max-w-sm text-sm leading-relaxed text-dim">
+            An ADE (Agentic Development Environment) for running many AI coding agents in parallel.
+          </p>
         </div>
         {cols.map((c) => (
           <nav key={c.title} aria-label={c.title} className="col-span-1 lg:col-span-3">

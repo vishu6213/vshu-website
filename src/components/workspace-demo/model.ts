@@ -40,7 +40,7 @@ export const FEATURES: {
     key: 'browser',
     step: '04',
     title: 'Built-in Chromium browser',
-    body: 'Agents fill forms, click buttons, and verify live localhost previews inside the IDE.',
+    body: 'Agents fill forms, click buttons, and verify live localhost previews inside the ADE.',
     actor: 'claude',
     action: 'Claude driving localhost:5173/login',
   },
