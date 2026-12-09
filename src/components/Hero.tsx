@@ -1,10 +1,10 @@
 import { motion } from 'framer-motion'
 import { useReduced } from '../lib/motion'
 import { AgentLanes } from './AgentLanes'
-import { OrbitMark } from './OrbitMark'
 import { DownloadButton } from './ui'
 
 const ease = [0.2, 0.7, 0.2, 1] as const
+const LINES = ['Parallel agents,', 'separate worktrees,', 'one window.']
 
 export function Hero() {
   const reduced = useReduced()
@@ -13,20 +13,21 @@ export function Hero() {
       ? {}
       : {
           initial: { opacity: 0, y: 26 },
-          animate: { opacity: 1, y: 0 },
+          whileInView: { opacity: 1, y: 0 },
+          viewport: { once: true, margin: '0px 0px -10% 0px' },
           transition: { duration: 0.9, delay, ease },
         }
 
   return (
-    <section id="top" className="relative pt-24 pb-16 sm:pt-28 sm:pb-20 lg:pt-32">
+    <section id="overview" className="relative z-10 -mt-[45svh] scroll-mt-0 pt-10 pb-16 sm:pt-14 sm:pb-20 lg:pt-16">
       {/* faint horizon light behind the mark */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-x-0 top-0 h-[760px] bg-[radial-gradient(60%_55%_at_72%_30%,rgba(169,191,223,0.10),transparent_70%)]"
+        className="pointer-events-none absolute inset-x-0 top-0 h-[760px] [mask-image:linear-gradient(to_bottom,transparent,#000_35%)] bg-[radial-gradient(60%_55%_at_30%_35%,rgba(169,191,223,0.10),transparent_70%)]"
       />
       <div className="relative mx-auto max-w-[1240px] px-5 sm:px-8">
-        <div className="grid grid-cols-1 items-center gap-8 sm:gap-10 lg:grid-cols-12 lg:gap-6">
-          <div className="lg:col-span-8">
+        <div>
+          <div>
             <motion.p
               {...rise(0)}
               className="mb-5 flex flex-wrap items-center gap-x-3 gap-y-1 font-mono text-[11px] tracking-[0.12em] text-faint uppercase sm:mb-7"
@@ -40,15 +41,23 @@ export function Hero() {
             </motion.p>
 
             <h1 className="font-display text-[clamp(2.15rem,8.4vw,2.75rem)] leading-[0.95] font-semibold text-white sm:text-[clamp(2.5rem,6.1vw,5.5rem)] sm:leading-[0.93] lg:whitespace-nowrap">
-              <motion.span {...rise(0.08)} className="block">
-                Parallel agents,
-              </motion.span>
-              <motion.span {...rise(0.16)} className="block">
-                separate worktrees,
-              </motion.span>
-              <motion.span {...rise(0.24)} className="chrome block pb-[0.08em]">
-                one window.
-              </motion.span>
+              {LINES.map((line, li) => (
+                <span key={line} className={`block ${li === 2 ? 'pb-[0.08em]' : ''}`}>
+                  {line.split(' ').map((word, wi) => (
+                    <motion.span
+                      key={word + wi}
+                      className={`inline-block ${li === 2 ? 'chrome' : ''}`}
+                      initial={reduced ? undefined : { opacity: 0, y: '0.45em', filter: 'blur(14px)' }}
+                      whileInView={reduced ? undefined : { opacity: 1, y: 0, filter: 'blur(0px)' }}
+                      viewport={{ once: true, margin: '0px 0px -8% 0px' }}
+                      transition={{ duration: 1, delay: 0.06 + li * 0.12 + wi * 0.07, ease }}
+                    >
+                      {word}
+                      {wi < line.split(' ').length - 1 ? ' ' : ''}
+                    </motion.span>
+                  ))}
+                </span>
+              ))}
             </h1>
 
             <motion.p {...rise(0.34)} className="mt-5 max-w-[34rem] text-[15.5px] leading-relaxed text-dim sm:mt-7 sm:text-lg">
@@ -88,21 +97,14 @@ export function Hero() {
             </motion.div>
           </div>
 
-          <motion.div
-            className="order-first mx-auto -my-6 w-full max-w-[210px] sm:-my-4 sm:max-w-[340px] lg:order-none lg:col-span-4 lg:my-0 lg:max-w-[420px]"
-            initial={reduced ? undefined : { opacity: 0, scale: 0.94 }}
-            animate={reduced ? undefined : { opacity: 1, scale: 1 }}
-            transition={{ duration: 1.2, delay: 0.2, ease }}
-          >
-            <OrbitMark />
-          </motion.div>
         </div>
 
         <motion.div
           className="mt-12 sm:mt-14 lg:mt-10"
           initial={reduced ? undefined : { opacity: 0, y: 40 }}
-          animate={reduced ? undefined : { opacity: 1, y: 0 }}
-          transition={{ duration: 1, delay: 0.55, ease }}
+          whileInView={reduced ? undefined : { opacity: 1, y: 0 }}
+          viewport={{ once: true, margin: '0px 0px -10% 0px' }}
+          transition={{ duration: 1, delay: 0.2, ease }}
         >
           <AgentLanes />
           <p className="mt-3 text-left font-mono text-[11px] text-faint sm:text-right">

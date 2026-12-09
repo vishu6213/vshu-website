@@ -48,6 +48,9 @@ export function useLoop(active: boolean, enabled: boolean, body: (ctx: LoopCtx) 
     let cancelled = false
 
     const sleep = async (ms: number) => {
+      // yield first so a loop cancelled in the same tick (StrictMode remount, fast unmount) never
+      // resumes past a zero-length sleep and writes stale lines
+      await Promise.resolve()
       let left = ms
       while (left > 0) {
         if (cancelled) throw new Cancelled()

@@ -1,24 +1,32 @@
-import { useSpecular } from '../lib/motion'
+import { ChatOrTerminal } from './ChatOrTerminal'
 import { Reveal, SectionHead } from './ui'
-import { WorkspaceDemo } from './workspace-demo/WorkspaceDemo'
+import { TryVshu } from './try-vshu/TryVshu'
 
 export function Workspace() {
-  const settings = useSpecular<HTMLDivElement>()
   return (
     <section id="workspace" className="relative py-16 sm:py-32">
       <div className="mx-auto max-w-[1240px] px-5 sm:px-8">
         <SectionHead
           index="01"
-          label="The workspace"
+          label="Try Vshu · live"
           title={
             <>
-              Everything an agent is doing, <span className="text-dim">one glance away.</span>
+              Don&apos;t watch a demo. <span className="text-dim">Drive one.</span>
             </>
           }
-          lede="No more ten terminal windows and a sticky note of which branch is which. Each worktree has its own tabs, its own agent and its own status, and the sidebar tells you which one needs you."
+          lede="This is the Vshu workspace, running right here. Send a prompt, switch agents, open the terminal, review the diff, spin up worktrees. Every tab, button and panel works."
         />
 
-        <WorkspaceDemo />
+        <Reveal>
+          <TryVshu />
+          <div className="mt-4 flex flex-wrap items-center justify-center gap-x-5 gap-y-2 font-mono text-[11px] text-faint">
+            <span>↵ send a prompt</span>
+            <span><span className="text-dim">+</span> new tab · agents &amp; terminal</span>
+            <span><span className="text-dim">V</span> / Ctrl , settings</span>
+            <span>click <span className="text-dim">Used</span> for live quotas</span>
+            <span className="text-faint/80">Simulated in your browser · nothing leaves this page</span>
+          </div>
+        </Reveal>
 
         <div className="mt-16 grid grid-cols-1 items-center gap-8 sm:mt-24 sm:gap-10 lg:grid-cols-12 lg:gap-12">
           <Reveal className="lg:col-span-5">
@@ -46,16 +54,7 @@ export function Workspace() {
             </dl>
           </Reveal>
           <Reveal className="lg:col-span-7" delay={0.1}>
-            <div ref={settings} className="glass p-1.5 sm:p-2">
-              <img
-                src="/screens/agents-settings.webp"
-                alt="Vshu Settings, Agents page: choose whether agents open as Chat or Terminal."
-                width={1484}
-                height={937}
-                loading="lazy"
-                className="block h-auto w-full rounded-[11px]"
-              />
-            </div>
+            <ChatOrTerminal />
           </Reveal>
         </div>
       </div>
