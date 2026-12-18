@@ -1,6 +1,6 @@
 import { Menu, X } from 'lucide-react'
 import { useEffect, useState } from 'react'
-import { LINKS, useLatestInstallerUrl } from '../lib/links'
+import { useLatestInstallerUrl } from '../lib/links'
 import { WindowsIcon } from './ui'
 
 const NAV = [
@@ -59,14 +59,6 @@ export function Nav() {
 
         <div className="ml-auto flex items-center gap-2">
           <a
-            href={LINKS.releases}
-            target="_blank"
-            rel="noreferrer"
-            className="hidden h-9 items-center gap-2 rounded-full px-3 text-[13.5px] text-dim transition-colors hover:text-white sm:inline-flex"
-          >
-            Releases
-          </a>
-          <a
             href={downloadUrl}
             download
             className="inline-flex h-9 items-center gap-1.5 rounded-full bg-white px-3.5 text-[13px] font-medium text-black transition-colors hover:bg-accent-hi sm:gap-2 sm:px-4 sm:text-[13.5px]"
@@ -106,14 +98,6 @@ export function Nav() {
               </li>
             ))}
           </ul>
-          <a
-            href={LINKS.releases}
-            target="_blank"
-            rel="noreferrer"
-            className="mt-5 inline-flex items-center gap-2 text-sm text-dim"
-          >
-            View latest releases
-          </a>
         </div>
       )}
     </header>

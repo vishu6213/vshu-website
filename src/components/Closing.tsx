@@ -1,4 +1,4 @@
-import { LINKS, useLatestInstallerUrl } from '../lib/links'
+import { useLatestInstallerUrl } from '../lib/links'
 import { FooterBloom } from './FooterBloom'
 import { DownloadButton, Reveal } from './ui'
 
@@ -38,7 +38,6 @@ export function Footer() {
       title: 'Product',
       links: [
         ['Download', downloadUrl],
-        ['Release notes', LINKS.releases],
         ['Workspace', '#workspace'],
         ['Browser', '#browser'],
         ['CLI', '#cli'],

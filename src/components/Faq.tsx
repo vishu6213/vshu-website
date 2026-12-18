@@ -1,7 +1,6 @@
 import { animate, AnimatePresence, motion, useMotionValue, useTransform } from 'framer-motion'
 import { Plus, Search, ThumbsDown, ThumbsUp, X } from 'lucide-react'
 import { useEffect, useRef, useState, type PointerEvent as ReactPointerEvent, type ReactNode } from 'react'
-import { LINKS } from '../lib/links'
 import { useInView, useReduced } from '../lib/motion'
 import { SectionHead } from './ui'
 
@@ -393,15 +392,7 @@ export function Faq() {
               Questions, <span className="text-dim">answered plainly.</span>
             </>
           }
-          lede={
-            <>
-              Can’t find it here? Check the latest{' '}
-              <a href={LINKS.releases} target="_blank" rel="noreferrer" className="text-fg underline decoration-line-strong underline-offset-4 hover:decoration-white">
-                release notes
-              </a>
-              .
-            </>
-          }
+          lede="Everything you need to know about running parallel AI agents in Vshu."
         />
         <div className="grid grid-cols-1 gap-8 lg:grid-cols-12 lg:gap-10">
           <div className="lg:col-span-4">
