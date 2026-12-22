@@ -117,6 +117,8 @@ export function AgentRain({ children, after }: { children: ReactNode; after?: Re
     const n = TILES.length
     const bodies: Body[] = TILES.map((t) => ({ x: 0, y: 0, vx: 0, vy: 0, a: 0, va: 0, r: t.size / 2, hx: 0, hy: 0, ha: 0 }))
     let boxes: Box[] = []
+    // text further down (the how-it-works titles) that moves with its pinned scene: re-read every frame
+    let dyn: Box[] = []
     let pageTop = 0
     let worldLeft = 0
     let W = 1
@@ -290,6 +292,9 @@ export function AgentRain({ children, after }: { children: ReactNode; after?: Re
       }
     }
 
+    const restOn = new Uint8Array(n)
+    // restitution that fades out for slow impacts
+    const bounce = (speed: number) => RESTITUTION * Math.max(0, Math.min(1, (speed - 160) / 1300))
     const step = (dt: number, floor: number) => {
       let energy = 0
       for (let i = 0; i < n; i++) {
@@ -323,6 +328,8 @@ export function AgentRain({ children, after }: { children: ReactNode; after?: Re
         }
 
         b.vy += GRAVITY * dt
+        // air drag: a soft terminal speed, so long drops stay readable instead of streaking
+        if (b.vy > 2300) b.vy += (2300 - b.vy) * Math.min(1, dt * 8)
         b.x += b.vx * dt
         b.y += b.vy * dt
         b.a += b.va * dt
@@ -331,17 +338,21 @@ export function AgentRain({ children, after }: { children: ReactNode; after?: Re
         b.va *= 0.965
         // a little air: tiles lean into their sideways drift as they fall
         if (b.vy > 200) b.va += (b.vx / 900 - b.va * 0.08) * dt * 6
-        let contact = false
+        let contact = restOn[i] === 1
+        let onSurface = false
+        restOn[i] = 0
 
         // the floor is the bottom of the screen (and, at the very end, the bottom of the section)
         if (b.y > floor - b.r) {
           b.y = floor - b.r
           if (b.vy > 0) {
             if (b.vy > 700) bumpTile(i, b.vy)
-            b.vy = -b.vy * RESTITUTION
+            // hard landings bounce, soft ones just settle (no endless micro-hops)
+            b.vy = -b.vy * bounce(b.vy)
           }
-          b.vx *= 0.88
+          b.vx *= 0.86
           contact = true
+          onSurface = true
         }
         if (b.x < b.r) {
           b.x = b.r
@@ -352,7 +363,8 @@ export function AgentRain({ children, after }: { children: ReactNode; after?: Re
         }
 
         // headline word boxes (circle vs. rectangle)
-        boxes.forEach((box, k) => {
+        const all = dyn.length ? boxes.concat(dyn) : boxes
+        all.forEach((box, k) => {
           const cx = Math.max(box.l, Math.min(b.x, box.r))
           const cy = Math.max(box.t, Math.min(b.y, box.b))
           const dx = b.x - cx
@@ -366,15 +378,23 @@ export function AgentRain({ children, after }: { children: ReactNode; after?: Re
           b.x += nx * push
           b.y += ny * push
           contact = true
+          if (ny < -0.45) onSurface = true
           const vn = b.vx * nx + b.vy * ny
           if (vn < 0) {
             if (vn < -600) {
               bumpTile(i, -vn)
-              bumpWord(k, -vn)
+              if (k < boxes.length) bumpWord(k, -vn)
             }
-            b.vx -= (1 + RESTITUTION) * vn * nx
-            b.vy -= (1 + RESTITUTION) * vn * ny
-            b.va += ((b.vx * ny - b.vy * nx) / b.r) * 0.04
+            const e = bounce(-vn)
+            b.vx -= (1 + e) * vn * nx
+            b.vy -= (1 + e) * vn * ny
+            // friction along the surface, plus a little spin from glancing hits on the letter edges
+            const tx = -ny
+            const ty = nx
+            const vt = b.vx * tx + b.vy * ty
+            b.vx -= vt * tx * 0.05
+            b.vy -= vt * ty * 0.05
+            b.va += (vt / b.r) * 0.05
           }
         })
 
@@ -382,19 +402,23 @@ export function AgentRain({ children, after }: { children: ReactNode; after?: Re
         if (contact) {
           const flat = Math.round(b.a / (Math.PI / 2)) * (Math.PI / 2)
           b.va = b.va * 0.8 + (flat - b.a) * 84 * dt
+          // at rest: kill the last bit of creep
+          // (only on real ground: a tile perched on another tile should be free to spill off)
+          if (onSurface && Math.abs(b.vx) < 18 && Math.abs(b.vy) < 60) b.vx *= 0.5
         }
         b.va = Math.max(-3, Math.min(3, b.va))
       }
 
       // tile vs. tile (only while falling)
       if (active) {
+        for (let pass = 0; pass < 2; pass++)
         for (let i = 0; i < n; i++) {
           const a = bodies[i]
           for (let j = i + 1; j < n; j++) {
             const b = bodies[j]
             const dx = b.x - a.x
             const dy = b.y - a.y
-            const min = (a.r + b.r) * 0.9
+            const min = (a.r + b.r) * 0.95
             const d2 = dx * dx + dy * dy
             if (d2 >= min * min || d2 < 0.0001) continue
             const d = Math.sqrt(d2)
@@ -407,20 +431,37 @@ export function AgentRain({ children, after }: { children: ReactNode; after?: Re
             a.y -= ny * push * aw * (bw ? 1 : 2)
             b.x += nx * push * bw * (aw ? 1 : 2)
             b.y += ny * push * bw * (aw ? 1 : 2)
+            // whichever is on top is resting on the other
+            if (ny > 0.45) restOn[i] = 1
+            else if (ny < -0.45) restOn[j] = 1
+            // a tile perched off-centre on another one tips over the edge, so piles spill down
+            // instead of stacking like bricks (only on the first pass, scaled by how far off-centre)
+            if (pass === 0 && Math.abs(ny) > 0.45 && Math.abs(nx) > 0.14) {
+              const top = ny > 0 ? a : b
+              const topW = ny > 0 ? aw : bw
+              const side = (top === a ? -nx : nx) > 0 ? 1 : -1
+              top.vx += side * Math.min(1, Math.abs(nx) * 2.2) * 900 * dt * topW
+            }
             const rv = (b.vx - a.vx) * nx + (b.vy - a.vy) * ny
             if (rv < 0) {
-              if (rv < -900) {
+              if (rv < -900 && pass === 0) {
                 bumpTile(i, -rv)
                 bumpTile(j, -rv)
               }
-              const imp = -(1 + RESTITUTION) * rv * 0.5
+              const imp = -(1 + bounce(-rv) * 0.8) * rv * 0.5
               a.vx -= imp * nx * aw
               a.vy -= imp * ny * aw
               b.vx += imp * nx * bw
               b.vy += imp * ny * bw
               const tang = (b.vx - a.vx) * -ny + (b.vy - a.vy) * nx
-              a.va -= (tang / a.r) * 0.025
-              b.va += (tang / b.r) * 0.025
+              // tiles grip each other a little, so a stack does not slide apart like marbles
+              const f = tang * 0.035
+              a.vx += -ny * f * aw
+              a.vy += nx * f * aw
+              b.vx -= -ny * f * bw
+              b.vy -= nx * f * bw
+              a.va -= (tang / a.r) * 0.02
+              b.va += (tang / b.r) * 0.02
             }
           }
         }
@@ -465,6 +506,34 @@ export function AgentRain({ children, after }: { children: ReactNode; after?: Re
       return moving
     }
 
+    // read the moving text colliders; a tile resting on one rides along with it (pinned text moves in world
+    // space as the page scrolls), the same way the pile rides the floor
+    const readDyn = () => {
+      const els = world.querySelectorAll<HTMLElement>('[data-rain-collider]')
+      const vh = window.innerHeight
+      const next: Box[] = []
+      els.forEach((el) => {
+        const r = el.getBoundingClientRect()
+        if (r.bottom < -50 || r.top > vh + 50 || r.width < 4) return
+        if (el.checkVisibility && !el.checkVisibility({ opacityProperty: true, visibilityProperty: true })) return
+        const padY = r.height * 0.16
+        next.push({ l: r.left - worldLeft + 2, t: r.top + scrollY - pageTop + padY, r: r.right - worldLeft - 2, b: r.bottom + scrollY - pageTop - padY * 0.5 })
+      })
+      if (!rewinding && drag.i < 0) {
+        // carry: match each new box to an old one at the same x and move what was sitting on it
+        for (const nb of next) {
+          const ob = dyn.find((o) => Math.abs(o.l - nb.l) < 3 && Math.abs(o.r - nb.r) < 3)
+          if (!ob) continue
+          const d = nb.t - ob.t
+          if (Math.abs(d) < 0.01 || Math.abs(d) > 400) continue
+          for (const b of bodies) {
+            if (b.x > ob.l - b.r * 0.6 && b.x < ob.r + b.r * 0.6 && Math.abs(b.y + b.r - ob.t) < 10) b.y += d
+          }
+        }
+      }
+      dyn = next
+    }
+
     let lastFloor = 0
     const frame = (now: number) => {
       raf = 0
@@ -488,6 +557,7 @@ export function AgentRain({ children, after }: { children: ReactNode; after?: Re
           restore(head)
           rewinding = false
         }
+        if (active) readDyn()
         // scrolling down moves the floor down; the pile resting on it rides along with it instead of
         // dropping a few px and bouncing on every scroll tick
         const df = floor - lastFloor
@@ -495,12 +565,12 @@ export function AgentRain({ children, after }: { children: ReactNode; after?: Re
           for (const b of bodies) {
             if (b.y + b.r < lastFloor - b.r * 3.2 || Math.abs(b.vy) > 400) continue
             // tiles sitting on the headline stay on it
-            const onWord = boxes.some((box) => b.x > box.l - b.r && b.x < box.r + b.r && b.y < box.b && b.y + b.r > box.t - 8)
+            const onWord = boxes.concat(dyn).some((box) => b.x > box.l - b.r && b.x < box.r + b.r && b.y < box.b && b.y + b.r > box.t - 8)
             if (!onWord) b.y += df
           }
         }
         lastFloor = floor
-        const sub = 3
+        const sub = 4
         let energy = 0
         for (let k = 0; k < sub; k++) energy = step(dt / sub, floor)
         keepGoing = keepGoing || energy > 30
@@ -715,6 +785,7 @@ export function AgentRain({ children, after }: { children: ReactNode; after?: Re
             initial={reduced ? undefined : { opacity: 0, y: 18 }}
             animate={show ? { opacity: 1, y: 0 } : undefined}
             transition={{ duration: 0.9, delay: 0.7, ease }}
+            data-rain-collider
             className="mt-8 ml-auto max-w-md text-[15px] leading-relaxed text-dim sm:mt-10 sm:mr-[6vw] sm:text-base"
           >
             Claude Code, Codex, OpenCode, Gemini and 35+ more run on the plans you already pay for. Vshu adds no markup.

@@ -312,7 +312,7 @@ function PinnedStory() {
                       >
                         0{beat + 1}
                       </motion.span>
-                      <h2 className="overflow-hidden pb-[0.08em] font-display text-[clamp(2rem,4.6vw,4.2rem)] leading-[0.95] font-semibold text-white">
+                      <h2 data-rain-collider className="w-fit max-w-full overflow-hidden pb-[0.08em] font-display text-[clamp(2rem,4.6vw,4.2rem)] leading-[0.95] font-semibold text-white">
                         <motion.span
                           className="inline-block"
                           variants={{ in: { y: '105%', rotate: 4 }, on: { y: '0%', rotate: 0 }, out: { y: '-105%', rotate: -3 } }}
@@ -324,6 +324,7 @@ function PinnedStory() {
                       <motion.p
                         variants={{ in: { opacity: 0, y: 16 }, on: { opacity: 1, y: 0 }, out: { opacity: 0, y: -10 } }}
                         transition={{ duration: 0.6, delay: 0.12, ease }}
+                        data-rain-collider
                         className="mt-3 max-w-sm text-[14.5px] leading-relaxed text-dim md:mt-5 md:text-base"
                       >
                         {BEATS[beat].body}
@@ -479,7 +480,9 @@ function PinnedStory() {
 
               <motion.div style={{ opacity: finalOpacity, y: finalY }} className="pointer-events-none absolute inset-x-0 bottom-[4%] text-center">
                 <p className="mt-2 font-display text-[clamp(1.4rem,3vw,2.3rem)] font-semibold text-white">
-                  Parallel agents, <span className="chrome">one window.</span>
+                  <span data-rain-collider className="inline-block">
+                    Parallel agents, <span className="chrome">one window.</span>
+                  </span>
                 </p>
               </motion.div>
             </div>
