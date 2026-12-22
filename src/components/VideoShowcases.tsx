@@ -18,6 +18,7 @@ import {
   type PointerEvent as ReactPointerEvent,
 } from 'react'
 import { useReduced } from '../lib/motion'
+import { scrollToTarget } from '../lib/smoothScroll'
 
 type ShowcaseSpec = {
   id: string
@@ -40,19 +41,19 @@ const SHOWCASES: readonly ShowcaseSpec[] = [
   {
     id: 'pro-prompts',
     index: '01',
-    label: 'Prompt Flow in Vshu',
-    title: 'Prompts have personality.',
-    accentTitle: 'Watch every beat land.',
+    label: 'Prompts',
+    title: 'Say it the way you’d say it.',
+    accentTitle: 'The agent does the edit.',
     description:
-      'Use natural, concise prompts across Claude, Codex, OpenCode, and Antigravity — every instruction translates into focused code and UI action.',
+      'Write a plain prompt in Claude Code, Codex, OpenCode or Antigravity. Tool calls, diffs and previews show up in the tab while the agent works.',
     bullets: [
-      'Switch models per tab without losing thread context',
-      'Stream structured tool calls, diffs, and previews live',
-      'Ship clean multi-file edits from a single prompt',
+      'Switch models per tab and keep the thread',
+      'Tool calls, diffs and previews stream in live',
+      'One prompt can change several files at once',
     ],
     src: '/assets/vshu-clawd-loop.mp4',
-    windowTitle: 'How to use models in Vshu like a pro',
-    badge: 'Prompt Flow',
+    windowTitle: 'Picking a model for each tab',
+    badge: 'Prompts',
     rgb: '217 119 87',
     rgb2: '245 194 107',
     icon: Sparkles,
@@ -60,19 +61,19 @@ const SHOWCASES: readonly ShowcaseSpec[] = [
   {
     id: 'bug-finder',
     index: '02',
-    label: 'Autonomous Bug Finder',
-    title: 'Spot every bug.',
-    accentTitle: 'Corner and fix it fast.',
+    label: 'Bug finder',
+    title: 'A test goes red.',
+    accentTitle: 'An agent goes after it.',
     description:
-      'When tests fail or regressions appear, Vshu agents trace the failure path, isolate the root cause, and verify the patch automatically.',
+      'The agent follows the failure back to the line that caused it, writes a fix in its own worktree and runs the tests again. You read the diff before anything merges.',
     bullets: [
-      'Pinpoint failing lines across isolated Git worktrees',
-      'Reproduce edge cases and run targeted vitest checks',
-      'Review unified diffs inline before anything merges',
+      'Every hunt runs in its own git worktree',
+      'Reruns only the failing vitest checks',
+      'You review the diff inline before merge',
     ],
     src: '/assets/vshu-bug-finder.mp4',
-    windowTitle: 'Vshu Bug Finder · Autonomous Hunt',
-    badge: 'Auto-Triage',
+    windowTitle: 'Vshu · chasing a failing test',
+    badge: 'Bug finder',
     rgb: '63 180 149',
     rgb2: '108 224 190',
     icon: Bug,
@@ -80,19 +81,19 @@ const SHOWCASES: readonly ShowcaseSpec[] = [
   {
     id: 'chrome-automation',
     index: '03',
-    label: 'Human-in-the-Loop Automation',
-    title: 'Real browser automation.',
-    accentTitle: 'Human in the loop.',
+    label: 'Chrome, with you in the loop',
+    title: 'Your agent drives Chrome.',
+    accentTitle: 'You step in when it asks.',
     description:
-      'Drive your live Chrome tabs with a visible cursor via the Vshu Chrome Extension — and take over effortlessly whenever login or verification needs you.',
+      'With the Vshu Chrome extension the agent works in your real tabs, with a cursor you can see. When it reaches a login or a 2FA prompt, it stops and hands over to you.',
     bullets: [
-      'Turn-1 Chrome control across OpenCode, Claude & Codex',
-      'Visible live cursor for clicks, typing, and snapshots',
-      'Clean pause & handoff for 2FA, logins, and approvals',
+      'Works with OpenCode, Claude Code and Codex',
+      'Watch every click and keystroke as it happens',
+      'Pauses for logins, 2FA and approvals',
     ],
     src: '/assets/vshu-browser-automation.mp4',
-    windowTitle: 'Vshu Chrome Extension · Live Automation',
-    badge: 'Live Cursor',
+    windowTitle: 'Vshu Chrome extension · live cursor',
+    badge: 'Live cursor',
     rgb: '26 115 232',
     rgb2: '167 139 250',
     icon: Globe,
@@ -123,7 +124,7 @@ function useIsLg() {
 }
 
 /** A check mark that draws itself in. */
-function Tick({ rgb, delay, reduced }: { rgb: string; delay: number; reduced: boolean }) {
+function Tick({ rgb, done, reduced }: { rgb: string; done: boolean; reduced: boolean }) {
   return (
     <span
       className="relative mt-[3px] grid size-4 shrink-0 place-items-center rounded-full"
@@ -138,8 +139,8 @@ function Tick({ rgb, delay, reduced }: { rgb: string; delay: number; reduced: bo
           strokeLinecap="round"
           strokeLinejoin="round"
           initial={reduced ? false : { pathLength: 0 }}
-          animate={{ pathLength: 1 }}
-          transition={{ duration: 0.5, delay, ease }}
+          animate={{ pathLength: done || reduced ? 1 : 0 }}
+          transition={{ duration: 0.55, delay: done ? 0.1 : 0, ease }}
         />
       </svg>
     </span>
@@ -169,7 +170,7 @@ function Bullets({ item, active = -1 }: { item: ShowcaseSpec; active?: number })
                 style={{ background: `rgb(${item.rgb2})` }}
               />
             )}
-            <Tick rgb={item.rgb2} delay={0.35 + i * 0.12} reduced={reduced} />
+            <Tick rgb={item.rgb2} done={active < 0 || i <= active} reduced={reduced} />
             <span className={on ? '' : 'text-fg/85'}>{bullet}</span>
           </motion.li>
         )
@@ -213,11 +214,8 @@ function VideoFrame({
   const rotX = useSpring(useTransform(py, [0, 1], [4, -4]), { stiffness: 140, damping: 18 })
   const rotY = useSpring(useTransform(px, [0, 1], [-6, 6]), { stiffness: 140, damping: 18 })
   const glareOpacity = useSpring(0, { stiffness: 120, damping: 20 })
-  const glareBg = useTransform(
-    [px, py],
-    ([x, y]) =>
-      `radial-gradient(420px circle at ${(x as number) * 100}% ${(y as number) * 100}%, rgb(255 255 255 / 0.32), transparent 60%)`,
-  )
+  const glareX = useTransform(px, (x) => `${(x - 0.5) * 100}%`)
+  const glareY = useTransform(py, (y) => `${(y - 0.5) * 100}%`)
   // magnetic centre button
   const mx = useSpring(0, { stiffness: 200, damping: 16 })
   const my = useSpring(0, { stiffness: 200, damping: 16 })
@@ -263,7 +261,7 @@ function VideoFrame({
   const paint = useCallback(
     (p: number) => {
       if (barRef.current) barRef.current.style.transform = `scaleX(${p})`
-      if (knobRef.current) knobRef.current.style.left = `${p * 100}%`
+      if (knobRef.current) knobRef.current.style.transform = `translate3d(${p * 100}%,0,0)`
       const v = videoRef.current
       if (v && timeRef.current) timeRef.current.textContent = `${fmt(v.currentTime)} / ${fmt(v.duration)}`
       const ci = Math.min(item.bullets.length - 1, Math.floor(p * item.bullets.length))
@@ -322,7 +320,9 @@ function VideoFrame({
         {/* rotating accent border */}
         <div aria-hidden="true" className="absolute inset-0 overflow-hidden rounded-2xl">
           <div
-            className="absolute top-1/2 left-1/2 aspect-square w-[160%] -translate-x-1/2 -translate-y-1/2 animate-[spin_7s_linear_infinite] opacity-70 transition-opacity duration-500 group-hover:opacity-100"
+            className={`absolute top-1/2 left-1/2 aspect-square w-[160%] -translate-x-1/2 -translate-y-1/2 opacity-70 transition-opacity duration-500 group-hover:opacity-100 ${
+              active && inView && !reduced ? 'animate-[spin_7s_linear_infinite]' : ''
+            }`}
             style={{
               background: `conic-gradient(from 0deg, transparent 0deg, ${accent} 50deg, ${accent2} 90deg, transparent 140deg, transparent 200deg, rgb(255 255 255 / 0.5) 250deg, transparent 300deg)`,
             }}
@@ -371,25 +371,38 @@ function VideoFrame({
               onPlay={() => setPlaying(true)}
               onPause={() => setPlaying(false)}
               onLoadedData={() => setLoaded(true)}
-              className={`block aspect-video w-full object-cover transition-[opacity,transform,filter] duration-1000 ease-out ${
-                loaded ? 'scale-100 opacity-100 blur-0' : 'scale-[1.04] opacity-0 blur-md'
+              className={`block aspect-video w-full object-cover transition-[opacity,transform] duration-1000 ease-out ${
+                loaded ? 'scale-100 opacity-100' : 'scale-[1.04] opacity-0'
               }`}
             />
             {!loaded && (
               <div className="absolute inset-0 animate-pulse bg-[linear-gradient(110deg,transparent,rgb(255_255_255/0.04),transparent)]" />
             )}
 
-            {/* scanline sheen + pointer glare */}
-            <div
-              aria-hidden="true"
-              className="pointer-events-none absolute inset-0 opacity-[0.06] mix-blend-overlay"
-              style={{ backgroundImage: 'repeating-linear-gradient(0deg, #fff 0 1px, transparent 1px 3px)' }}
-            />
-            <motion.div
-              aria-hidden="true"
-              className="pointer-events-none absolute inset-0 mix-blend-soft-light"
-              style={{ opacity: glareOpacity, background: glareBg }}
-            />
+            {/* pointer glare: a fixed soft spot moved with transforms (no per-move repaint) */}
+            <div aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden">
+              <motion.div
+                className="absolute inset-0"
+                style={{
+                  x: glareX,
+                  y: glareY,
+                  opacity: glareOpacity,
+                  background: 'radial-gradient(420px circle at 50% 50%, rgb(255 255 255 / 0.10), transparent 60%)',
+                }}
+              />
+            </div>
+            {/* a light sweep across the picture each time this window becomes the front one */}
+            {active && !reduced && (
+              <motion.div
+                key="sweep"
+                aria-hidden="true"
+                initial={{ x: '-120%' }}
+                animate={{ x: '120%' }}
+                transition={{ duration: 1.3, delay: 0.25, ease: [0.45, 0, 0.2, 1] }}
+                className="pointer-events-none absolute inset-y-0 -left-1/4 w-3/4"
+                style={{ background: `linear-gradient(100deg, transparent 20%, rgb(${item.rgb2} / 0.16) 50%, transparent 80%)` }}
+              />
+            )}
             <div aria-hidden="true" className="pointer-events-none absolute inset-0 shadow-[inset_0_0_50px_rgba(0,0,0,0.55)]" />
 
             {/* caption ticker, synced to video time */}
@@ -397,11 +410,11 @@ function VideoFrame({
               <AnimatePresence mode="wait" initial={false}>
                 <motion.div
                   key={caption}
-                  initial={{ opacity: 0, y: 8, filter: 'blur(6px)' }}
-                  animate={{ opacity: 1, y: 0, filter: 'blur(0px)' }}
-                  exit={{ opacity: 0, y: -8, filter: 'blur(6px)' }}
-                  transition={{ duration: 0.45, ease }}
-                  className="flex items-center gap-2 rounded-full border border-white/15 bg-black/55 py-1 pr-3 pl-1 font-mono text-[10.5px] text-white/90 backdrop-blur-md"
+                  initial={{ opacity: 0, y: 10 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={{ opacity: 0, y: -10 }}
+                  transition={{ duration: 0.4, ease }}
+                  className="flex items-center gap-2 rounded-full border border-white/15 bg-black/75 py-1 pr-3 pl-1 font-mono text-[10.5px] text-white/90"
                 >
                   <span
                     className="grid size-5 shrink-0 place-items-center rounded-full text-[9px] font-semibold text-black"
@@ -424,10 +437,10 @@ function VideoFrame({
               <motion.span
                 style={{ x: mx, y: my }}
                 animate={{ scale: userPaused ? 1 : 0.8 }}
-                className="relative grid size-16 place-items-center rounded-full border border-white/25 bg-black/50 text-white backdrop-blur-md"
+                className="relative grid size-16 place-items-center rounded-full border border-white/25 bg-black/70 text-white"
               >
                 <span
-                  className="absolute inset-0 animate-ping rounded-full opacity-30"
+                  className={`absolute inset-0 rounded-full opacity-30 ${userPaused ? 'animate-ping' : ''}`}
                   style={{ boxShadow: `0 0 0 2px ${accent2}`, animationDuration: '2.4s' }}
                 />
                 <Play className="ml-1 size-6" fill="currentColor" />
@@ -443,7 +456,7 @@ function VideoFrame({
                 type="button"
                 onClick={toggle}
                 aria-label={userPaused ? 'Play video' : 'Pause video'}
-                className="grid size-8 place-items-center rounded-full bg-white/10 text-white backdrop-blur transition hover:scale-105 hover:bg-white/20"
+                className="grid size-8 place-items-center rounded-full bg-white/15 text-white transition hover:scale-105 hover:bg-white/25"
               >
                 {userPaused ? <Play className="ml-0.5 size-3.5" fill="currentColor" /> : <Pause className="size-3.5" fill="currentColor" />}
               </button>
@@ -451,7 +464,7 @@ function VideoFrame({
                 type="button"
                 onClick={() => setMuted((m) => !m)}
                 aria-label={muted ? 'Unmute video' : 'Mute video'}
-                className="grid size-8 place-items-center rounded-full bg-white/10 text-white backdrop-blur transition hover:scale-105 hover:bg-white/20"
+                className="grid size-8 place-items-center rounded-full bg-white/15 text-white transition hover:scale-105 hover:bg-white/25"
               >
                 {muted ? <VolumeX className="size-3.5" /> : <Volume2 className="size-3.5" />}
               </button>
@@ -508,12 +521,12 @@ function VideoFrame({
                 style={{ left: `${((i + 1) / item.bullets.length) * 100}%` }}
               />
             ))}
-            <div
-              ref={knobRef}
-              aria-hidden="true"
-              className="absolute top-1/2 size-3 -translate-x-1/2 -translate-y-1/2 scale-0 rounded-full bg-white transition-transform group-hover/bar:scale-100"
-              style={{ left: '0%', boxShadow: `0 0 12px ${accent2}` }}
-            />
+            <div ref={knobRef} aria-hidden="true" className="pointer-events-none absolute inset-0">
+              <div
+                className="absolute top-1/2 left-0 size-3 -translate-x-1/2 -translate-y-1/2 scale-0 rounded-full bg-white transition-transform group-hover/bar:scale-100"
+                style={{ boxShadow: `0 0 12px ${accent2}` }}
+              />
+            </div>
           </div>
         </div>
       </motion.div>
@@ -525,9 +538,10 @@ function Glow({ item, className = '' }: { item: ShowcaseSpec; className?: string
   return (
     <div
       aria-hidden="true"
-      className={`pointer-events-none absolute -inset-12 -z-10 animate-[glow-breathe_7s_ease-in-out_infinite] rounded-[48px] blur-3xl ${className}`}
+      className={`pointer-events-none absolute -inset-24 -z-10 rounded-[64px] ${className}`}
       style={{
-        background: `radial-gradient(60% 60% at 30% 40%, rgb(${item.rgb} / 0.38), transparent 70%), radial-gradient(50% 50% at 75% 65%, rgb(${item.rgb2} / 0.24), transparent 70%)`,
+        // static, wide gradients: soft without a blur filter
+        background: `radial-gradient(55% 55% at 30% 40%, rgb(${item.rgb} / 0.22), transparent 72%), radial-gradient(45% 45% at 75% 65%, rgb(${item.rgb2} / 0.14), transparent 72%)`,
       }}
     />
   )
@@ -560,8 +574,17 @@ function RailItem({
       className="group/rail relative flex w-full items-center gap-3 py-2 text-left"
       aria-current={active ? 'step' : undefined}
     >
+      {active && (
+        <motion.span
+          layoutId="cinema-rail-active"
+          aria-hidden="true"
+          className="absolute inset-y-0 -right-3 -left-3 rounded-lg"
+          style={{ background: `linear-gradient(90deg, rgb(${item.rgb} / 0.14), rgb(${item.rgb} / 0.02))` }}
+          transition={{ type: 'spring', stiffness: 380, damping: 34 }}
+        />
+      )}
       <span
-        className="w-7 font-mono text-[11px] transition-colors duration-500"
+        className="relative w-7 font-mono text-[11px] transition-colors duration-500"
         style={{ color: active ? `rgb(${item.rgb2})` : 'rgb(255 255 255 / 0.3)' }}
       >
         {item.index}
@@ -573,7 +596,7 @@ function RailItem({
         />
       </span>
       <span
-        className={`w-[11.5rem] truncate font-mono text-[10.5px] tracking-[0.12em] uppercase transition-colors duration-500 ${
+        className={`relative w-[11.5rem] truncate font-mono text-[10.5px] tracking-[0.12em] uppercase transition-colors duration-500 ${
           active ? 'text-white' : 'text-faint group-hover/rail:text-dim'
         }`}
       >
@@ -581,6 +604,52 @@ function RailItem({
       </span>
     </button>
   )
+}
+
+/**
+ * Card in the deck, positioned from a continuous chapter position `f` (0..n-1) scrubbed by scroll.
+ * rel < 0: the card is leaving (tilts back, lifts, fades); rel >= 0: it waits behind in the stack.
+ * Transform + opacity only.
+ */
+function DeckCard({
+  item,
+  i,
+  f,
+  active,
+  onCaption,
+}: {
+  item: ShowcaseSpec
+  i: number
+  f: MotionValue<number>
+  active: boolean
+  onCaption: (i: number) => void
+}) {
+  const rel = useTransform(f, (v) => i - v)
+  // leaving (r < 0): tips back and lifts away. Waiting (r > 0): sits lower and smaller, fading in as it comes up.
+  const y = useTransform(rel, (r) => (r < 0 ? r * 120 : Math.min(r, 1) * 110))
+  const z = useTransform(rel, (r) => (r < 0 ? -r * 40 : -Math.min(r, 1) * 120))
+  const rotateX = useTransform(rel, (r) => (r < 0 ? -r * 24 : Math.min(r, 1) * -10))
+  const scale = useTransform(rel, (r) => (r < 0 ? 1 + r * 0.06 : 1 - Math.min(r, 1) * 0.08))
+  const opacity = useTransform(rel, (r) => (r < 0 ? Math.max(0, 1 + r * 1.8) : Math.max(0, 1 - r * 1.4)))
+  return (
+    <motion.div
+      className="absolute inset-x-0 top-0 origin-center"
+      style={{ y, z, rotateX, scale, opacity, zIndex: 10 - i, pointerEvents: active ? 'auto' : 'none' }}
+    >
+      <VideoFrame item={item} active={active} onCaption={active ? onCaption : undefined} />
+    </motion.div>
+  )
+}
+
+const lineV = {
+  hidden: { y: '110%' },
+  show: (k: number) => ({ y: '0%', transition: { duration: 0.75, delay: 0.05 + k * 0.09, ease } }),
+  exit: { y: '-110%', transition: { duration: 0.32, ease: [0.7, 0, 0.84, 0] as const } },
+}
+const fadeV = {
+  hidden: { opacity: 0, y: 14 },
+  show: { opacity: 1, y: 0, transition: { duration: 0.6, delay: 0.28, ease } },
+  exit: { opacity: 0, y: -10, transition: { duration: 0.25 } },
 }
 
 function Cinema() {
@@ -596,8 +665,16 @@ function Cinema() {
     setActive((a) => (a === next ? a : next))
   })
 
-  const numY = useTransform(scrollYProgress, [0, 1], [50, -50])
-  const select = (i: number) => anchors.current[i]?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+  // continuous chapter position: holds on each chapter, then swaps around each boundary (1/3, 2/3)
+  const f = useTransform(scrollYProgress, [0, 0.27, 0.4, 0.6, 0.73, 1], [0, 0, 1, 1, 2, 2])
+  const numY = useTransform(scrollYProgress, [0, 1], [40, -40])
+  // rolling digits: one strip of all chapter numbers, scrolled by f
+  const digitY = useTransform(f, (v) => `${-v}em`)
+  const chapterY = useTransform(f, (v) => `${-v * 1.2}em`)
+  const select = (i: number) => {
+    const el = anchors.current[i]
+    if (el) scrollToTarget(el)
+  }
   const item = SHOWCASES[active]
 
   return (
@@ -617,23 +694,38 @@ function Cinema() {
       ))}
 
       <div className="sticky top-0 flex h-svh items-center overflow-hidden">
-        <div className="mx-auto grid w-full max-w-[1240px] grid-cols-12 items-center gap-14 px-8 pt-14">
+        {/* per-chapter tint across the whole stage: static gradients, opacity crossfade only */}
+        {SHOWCASES.map((s, i) => (
+          <motion.div
+            key={s.id}
+            aria-hidden="true"
+            initial={false}
+            animate={{ opacity: i === active ? 1 : 0 }}
+            transition={{ duration: 1.1, ease }}
+            className="pointer-events-none absolute inset-0"
+            style={{
+              background: `radial-gradient(50% 60% at 72% 50%, rgb(${s.rgb} / 0.10), transparent 70%), radial-gradient(35% 45% at 18% 30%, rgb(${s.rgb2} / 0.05), transparent 70%)`,
+            }}
+          />
+        ))}
+
+        <div className="relative mx-auto grid w-full max-w-[1240px] grid-cols-12 items-center gap-14 px-8 pt-14">
           {/* copy */}
           <div className="relative col-span-5">
             <motion.div aria-hidden="true" style={{ y: numY }} className="pointer-events-none absolute -top-40 -left-4 select-none">
-              <AnimatePresence mode="popLayout" initial={false}>
-                <motion.span
-                  key={item.index}
-                  initial={{ opacity: 0, y: 40, filter: 'blur(10px)' }}
-                  animate={{ opacity: 1, y: 0, filter: 'blur(0px)' }}
-                  exit={{ opacity: 0, y: -40, filter: 'blur(10px)' }}
-                  transition={{ duration: 0.7, ease }}
-                  className="block font-display text-[12rem] leading-none font-bold text-transparent"
-                  style={{ WebkitTextStroke: `1px rgb(${item.rgb} / 0.25)` }}
-                >
-                  {item.index}
-                </motion.span>
-              </AnimatePresence>
+              <div className="h-[1em] overflow-hidden font-display text-[12rem] leading-none font-bold">
+                <motion.div style={{ y: digitY }}>
+                  {SHOWCASES.map((s) => (
+                    <span
+                      key={s.id}
+                      className="block h-[1em] text-transparent"
+                      style={{ WebkitTextStroke: `1px rgb(${s.rgb} / 0.3)` }}
+                    >
+                      {s.index}
+                    </span>
+                  ))}
+                </motion.div>
+              </div>
             </motion.div>
 
             <div className="relative mb-8">
@@ -643,22 +735,28 @@ function Cinema() {
             </div>
 
             <AnimatePresence mode="wait" initial={false}>
-              <motion.div
-                key={item.id}
-                initial={{ opacity: 0, y: 24, filter: 'blur(8px)' }}
-                animate={{ opacity: 1, y: 0, filter: 'blur(0px)' }}
-                exit={{ opacity: 0, y: -18, filter: 'blur(8px)' }}
-                transition={{ duration: 0.5, ease }}
-                className="relative"
-              >
-                <p className="font-mono text-[11px] tracking-[0.14em] text-faint uppercase">
+              <motion.div key={item.id} initial="hidden" animate="show" exit="exit" className="relative">
+                <motion.p variants={fadeV} className="font-mono text-[11px] tracking-[0.14em] text-faint uppercase">
                   <span style={{ color: `rgb(${item.rgb2})` }}>{item.index}</span> / {item.label}
-                </p>
+                </motion.p>
                 <h2 className="mt-3 font-display text-[clamp(1.9rem,3.2vw,2.7rem)] leading-[1.06] font-semibold text-white">
-                  {item.title} <span className="text-dim">{item.accentTitle}</span>
+                  <span className="block overflow-hidden pb-[0.1em]">
+                    <motion.span className="block" variants={lineV} custom={0}>
+                      {item.title}
+                    </motion.span>
+                  </span>
+                  <span className="-mt-[0.1em] block overflow-hidden pb-[0.1em]">
+                    <motion.span className="block text-dim" variants={lineV} custom={1}>
+                      {item.accentTitle}
+                    </motion.span>
+                  </span>
                 </h2>
-                <p className="mt-4 text-[15px] leading-relaxed text-dim">{item.description}</p>
-                <Bullets item={item} active={caption} />
+                <motion.p variants={fadeV} className="mt-4 text-[15px] leading-relaxed text-dim">
+                  {item.description}
+                </motion.p>
+                <motion.div variants={fadeV}>
+                  <Bullets item={item} active={caption} />
+                </motion.div>
               </motion.div>
             </AnimatePresence>
           </div>
@@ -676,43 +774,30 @@ function Cinema() {
                 <Glow item={s} />
               </motion.div>
             ))}
-            <div className="relative [perspective:1800px]">
+            <div className="relative [perspective:1800px] [transform-style:preserve-3d]">
               {/* sizer keeps the deck's height: title bar + 16:9 video + progress bar */}
               <div aria-hidden="true" className="invisible">
                 <div className="h-[38px]" />
                 <div className="aspect-video" />
                 <div className="h-1.5" />
               </div>
-              {SHOWCASES.map((s, i) => {
-                const d = i - active
-                return (
-                  <motion.div
-                    key={s.id}
-                    initial={false}
-                    animate={
-                      d < 0
-                        ? { y: -70, z: 120, rotateX: 14, scale: 1.04, opacity: 0, filter: 'blur(6px)' }
-                        : {
-                            y: -d * 26,
-                            z: -d * 80,
-                            rotateX: d ? -4 : 0,
-                            scale: 1 - d * 0.06,
-                            opacity: d === 0 ? 1 : d === 1 ? 0.45 : 0.2,
-                            filter: d === 0 ? 'blur(0px)' : 'blur(1.5px)',
-                          }
-                    }
-                    transition={{ duration: 0.85, ease }}
-                    className="absolute inset-x-0 top-0 origin-top"
-                    style={{ zIndex: 10 - Math.abs(d), pointerEvents: d === 0 ? 'auto' : 'none' }}
-                  >
-                    <VideoFrame item={s} active={d === 0} onCaption={d === 0 ? setCaption : undefined} />
-                  </motion.div>
-                )
-              })}
+              {SHOWCASES.map((s, i) => (
+                <DeckCard key={s.id} item={s} i={i} f={f} active={i === active} onCaption={setCaption} />
+              ))}
             </div>
             <div className="mt-6 flex items-center justify-between font-mono text-[10.5px] text-faint">
-              <span>
-                chapter <span className="text-white">{item.index}</span> / {String(n).padStart(2, '0')}
+              <span className="flex items-center gap-1">
+                chapter
+                <span className="inline-block h-[1.2em] overflow-hidden align-bottom text-white">
+                  <motion.span className="block" style={{ y: chapterY }}>
+                    {SHOWCASES.map((s) => (
+                      <span key={s.id} className="block h-[1.2em] leading-[1.2em]">
+                        {s.index}
+                      </span>
+                    ))}
+                  </motion.span>
+                </span>
+                / {String(n).padStart(2, '0')}
               </span>
               <span className="flex items-center gap-2">
                 <span className="relative block h-6 w-px overflow-hidden bg-white/10">

@@ -35,7 +35,7 @@ export function Nav() {
   return (
     <header
       className={`fixed inset-x-0 top-0 z-50 transition-[background-color,border-color] duration-300 ${
-        scrolled || open ? 'border-b border-line bg-black/80 backdrop-blur-md' : 'border-b border-transparent'
+        scrolled || open ? 'border-b border-line bg-black/90' : 'border-b border-transparent'
       }`}
     >
       <nav aria-label="Main" className="mx-auto flex h-16 max-w-[1240px] items-center gap-6 px-5 sm:px-8">
@@ -82,7 +82,7 @@ export function Nav() {
       {open && (
         <div
           id="mobile-nav"
-          className="max-h-[calc(100dvh-4rem)] overflow-y-auto border-t border-line bg-black/95 px-5 pt-2 pb-6 backdrop-blur-md lg:hidden"
+          className="max-h-[calc(100dvh-4rem)] overflow-y-auto border-t border-line bg-black/95 px-5 pt-2 pb-6 lg:hidden"
         >
           <ul className="grid">
             {NAV.map((item) => (

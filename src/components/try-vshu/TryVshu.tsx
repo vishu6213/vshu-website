@@ -62,6 +62,7 @@ import { BotWizard, NewTabMenu, UsagePopover, type NewTabAction, type Usage } fr
 import { AgentMark, CodeView, DiffView, IconBtn, MenuItem, Popover, StepView, type LiveStep, type StepState } from './parts'
 import { SettingsView, type SettingsPage } from './settings'
 import { AutomationsView, BrowserPane, MobileView, TasksView } from './views'
+import { useLoop, useReduced } from '../../lib/motion'
 
 /* ------------------------------------------------------------------ types */
 
@@ -193,6 +194,13 @@ export function TryVshu() {
   const interacted = useRef(false)
   const [touched, setTouched] = useState(false)
   const [onScreen, setOnScreen] = useState(false)
+  const [entered, setEntered] = useState(false)
+  const reduced = useReduced()
+  /* ghost cursor used by the autoplay demo */
+  const [ghost, setGhost] = useState({ x: 0, y: 0, on: false, tap: 0 })
+  const demoIter = useRef(0)
+  const demoTabs = useRef<string[]>([])
+  const demoOn = !reduced && !touched
 
   const tab = tabs.find((t) => t.id === activeTab) ?? tabs[0]
   const chatTab = tab.kind === 'chat' ? tab : null
@@ -214,13 +222,31 @@ export function TryVshu() {
   useEffect(() => {
     const el = rootRef.current
     if (!el) return
-    const io = new IntersectionObserver(([e]) => setOnScreen(e.isIntersecting), { threshold: 0.1 })
+    const io = new IntersectionObserver(
+      ([e]) => {
+        setOnScreen(e.isIntersecting)
+        if (e.isIntersecting) setEntered(true)
+      },
+      { threshold: 0.1 },
+    )
     io.observe(el)
     return () => io.disconnect()
   }, [])
   useEffect(() => {
     if (!onScreen) return
     const id = setInterval(() => setElapsed((e) => e + 1), 1000)
+    return () => clearInterval(id)
+  }, [onScreen])
+  /* usage meters tick a little while on screen, like the real status bar polling providers */
+  useEffect(() => {
+    if (!onScreen) return
+    const id = setInterval(() => {
+      setUsage((u) => {
+        const i = Math.floor(Math.random() * u.length)
+        const base = INITIAL_USAGE.find((x) => x.id === u[i].id)?.pct ?? u[i].pct
+        return u.map((x, j) => (j === i ? { ...x, pct: Math.max(base - 3, Math.min(base + 9, x.pct + (Math.random() < 0.65 ? 1 : -1))) } : x))
+      })
+    }, 4200)
     return () => clearInterval(id)
   }, [onScreen])
 
@@ -471,33 +497,6 @@ export function TryVshu() {
     const el = termScrollRef.current
     if (el) el.scrollTop = el.scrollHeight
   }, [term, activeTab])
-
-  /* ------------------------------------- ghost-type a prompt on first view */
-
-  useEffect(() => {
-    const el = rootRef.current
-    if (!el) return
-    let cancelled = false
-    const io = new IntersectionObserver(
-      async ([e]) => {
-        if (!e.isIntersecting) return
-        io.disconnect()
-        await sleep(900)
-        const sample = SUGGESTIONS[0]
-        for (let i = 1; i <= sample.length; i++) {
-          if (cancelled || interacted.current) return
-          setDraft(sample.slice(0, i))
-          await sleep(28 + Math.random() * 40)
-        }
-      },
-      { threshold: 0.45 },
-    )
-    io.observe(el)
-    return () => {
-      cancelled = true
-      io.disconnect()
-    }
-  }, [])
 
   const dictate = async () => {
     if (dictating || busy) return
@@ -812,6 +811,128 @@ export function TryVshu() {
 
   const closePopover = () => setMenu(null)
 
+  /* ------------------------------------------------------------ autoplay */
+  // Until the visitor touches the mock, a ghost cursor drives the real handlers: type a prompt,
+  // send it, open a terminal and run the tests, or fan a task out to parallel worktrees.
+  const sendRef = useRef(send)
+  const newTerminalRef = useRef(newTerminal)
+  const runCommandRef = useRef(runCommand)
+  const busyRef = useRef(busy)
+  useEffect(() => {
+    sendRef.current = send
+    newTerminalRef.current = newTerminal
+    runCommandRef.current = runCommand
+    busyRef.current = busy
+  })
+
+  const demoPoint = (key: string) => {
+    const root = rootRef.current
+    const el = root?.querySelector<HTMLElement>(`[data-demo="${key}"]`)
+    if (!root || !el) return null
+    const r = el.getBoundingClientRect()
+    if (!r.width || !r.height) return null
+    const b = root.getBoundingClientRect()
+    const k = b.width / (root.offsetWidth || b.width) || 1
+    return { x: (r.left - b.left + Math.min(r.width * 0.5, 60)) / k, y: (r.top - b.top + r.height * 0.6) / k }
+  }
+
+  useLoop(onScreen, demoOn, async ({ sleep: wait }) => {
+    const iter = demoIter.current
+    demoIter.current += 1
+    const move = async (key: string, ms = 750) => {
+      const pt = demoPoint(key)
+      if (!pt) return false
+      setGhost((g) => ({ ...g, x: pt.x, y: pt.y, on: true }))
+      await wait(ms)
+      return true
+    }
+    const tap = async () => {
+      setGhost((g) => ({ ...g, tap: g.tap + 1 }))
+      await wait(260)
+    }
+    const waitIdle = async () => {
+      await wait(700)
+      for (let n = 0; busyRef.current && n < 160; n++) await wait(250)
+    }
+
+    // reset to a clean workspace
+    const leftover = demoTabs.current
+    demoTabs.current = []
+    setView('workspace')
+    setMenu(null)
+    setNewTabOpen(false)
+    setPalette(false)
+    setTabs((cur) => cur.filter((t) => !leftover.includes(t.id)))
+    setActiveTab('chat-1')
+    setThreads((th) => ({ ...th, 'chat-1': [] }))
+    setDraft('')
+    setChanges({})
+    setFixed(false)
+    setWorktrees([{ branch: 'main', status: 'idle', age: '19m' }])
+    setActiveWt('main')
+    await wait(1300)
+
+    const root = rootRef.current
+    if (root) setGhost((g) => ({ ...g, x: root.offsetWidth * 0.82, y: root.offsetHeight * 0.88, on: true }))
+    await wait(500)
+
+    if (iter % 2 === 0) {
+      const text = SUGGESTIONS[0]
+      if (await move('composer', 850)) await tap()
+      for (let i = 1; i <= text.length; i++) {
+        setDraft(text.slice(0, i))
+        await wait(22 + Math.random() * 34)
+      }
+      await wait(350)
+      await move('send', 650)
+      await tap()
+      void sendRef.current(text)
+      await wait(500)
+      await move('thread', 1200)
+      await waitIdle()
+      await wait(900)
+      if (await move('new-tab', 800)) {
+        await tap()
+        setNewTabOpen(true)
+        await wait(900)
+        setNewTabOpen(false)
+      }
+      const id = newTerminalRef.current()
+      demoTabs.current.push(id)
+      await wait(700)
+      await move('term-input', 600)
+      const cmd = 'pnpm test'
+      for (let i = 1; i <= cmd.length; i++) {
+        setTermInput(cmd.slice(0, i))
+        await wait(60)
+      }
+      await wait(300)
+      runCommandRef.current(id, cmd)
+      setTermInput('')
+      await wait(2800)
+      if (await move('tab-chat-1', 800)) await tap()
+      setActiveTab('chat-1')
+      await wait(2600)
+    } else {
+      if (await move('chip-2', 950)) await tap()
+      void sendRef.current(SUGGESTIONS[2])
+      await wait(900)
+      await move('projects', 1000)
+      await waitIdle()
+      await wait(3600)
+    }
+    setGhost((g) => ({ ...g, on: false }))
+    await wait(2200)
+  })
+
+  const takeOver = () => {
+    interacted.current = true
+    if (touched) return
+    setTouched(true)
+    setGhost((g) => ({ ...g, on: false }))
+    if (!reduced) toast('You’re driving now · every button works')
+  }
+
   const quickAction = (k: 'chat' | 'term' | 'split' | 'settings') => {
     if (k === 'chat') newChat(chatAgent)
     else if (k === 'term') newTerminal()
@@ -822,10 +943,8 @@ export function TryVshu() {
   return (
     <div
       ref={rootRef}
-      onPointerDown={() => {
-        interacted.current = true
-        setTouched(true)
-      }}
+      onPointerDown={takeOver}
+      onKeyDownCapture={takeOver}
       className={`relative flex flex-col gap-1.5 overflow-hidden rounded-[16px] border border-white/[0.09] bg-black p-1.5 text-[13px] text-[#e6e7ea] shadow-[0_50px_120px_-40px_rgba(0,0,0,0.95),0_0_0_1px_rgba(255,255,255,0.02),inset_0_1px_0_rgba(255,255,255,0.06)] transition-[height] duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] ${
         tall ? 'h-[760px] sm:h-[860px]' : 'h-[660px] sm:h-[720px]'
       }`}
@@ -857,7 +976,7 @@ export function TryVshu() {
                   animate={{ width: 236, opacity: 1 }}
                   exit={{ width: 0, opacity: 0 }}
                   transition={{ duration: 0.3, ease: EASE }}
-                  className="hidden shrink-0 flex-col overflow-hidden rounded-xl border border-white/[0.08] bg-[#0a0b0d] md:flex"
+                  className={`hidden shrink-0 flex-col overflow-hidden rounded-xl border border-white/[0.08] bg-[#0a0b0d] transition-[translate,filter] duration-[900ms] ease-[cubic-bezier(0.16,1,0.3,1)] md:flex ${(entered || reduced) ? '' : '-translate-x-10 blur-[6px]'}`}
                 >
                   <div className="flex h-10 w-[236px] shrink-0 items-center gap-0.5 px-2">
                     <img src="/assets/vshu-mark.webp" alt="" className="mr-0.5 size-5 rounded" />
@@ -959,7 +1078,7 @@ export function TryVshu() {
                                       </motion.span>
                                     ))}
                                   </div>
-                                  <span className="text-[12.5px] font-semibold text-white">Your AI teammate</span>
+                                  <span className="text-[12.5px] font-semibold text-white">Run checks on a schedule</span>
                                 </div>
                                 <div className="mt-2.5 flex items-center gap-1">
                                   <button type="button" onClick={() => setWizard(true)} className="flex h-7 cursor-pointer items-center gap-1 rounded-md bg-[#dbe5f4] px-2.5 text-[12px] font-semibold text-black transition hover:bg-white">
@@ -977,6 +1096,7 @@ export function TryVshu() {
                     </AnimatePresence>
 
                     {/* PROJECTS */}
+                    <div data-demo="projects" />
                     <SectionHeader label="Projects" open={projectsOpen} onToggle={() => setProjectsOpen((v) => !v)}>
                       <IconBtn label="Notifications" onClick={() => toast(runningCount ? `${runningCount} agents running` : 'No notifications')}>
                         <Bell className="size-3.5" />
@@ -1088,7 +1208,9 @@ export function TryVshu() {
             </AnimatePresence>
 
             {/* ============================== MAIN PANEL */}
-            <section className="relative flex min-w-0 flex-1 flex-col overflow-hidden rounded-xl border border-white/[0.08] bg-[#050506]">
+            <section
+              className={`relative flex min-w-0 flex-1 flex-col overflow-hidden rounded-xl border border-white/[0.08] bg-[#050506] transition-[translate,opacity,filter] delay-150 duration-[1000ms] ease-[cubic-bezier(0.16,1,0.3,1)] ${(entered || reduced) ? '' : 'translate-y-8 opacity-0 blur-[6px]'}`}
+            >
               {view === 'workspace' ? (
                 <>
                   {/* tab strip */}
@@ -1108,6 +1230,7 @@ export function TryVshu() {
                             animate={{ opacity: 1, y: 0 }}
                             exit={{ opacity: 0, width: 0 }}
                             transition={{ duration: 0.22 }}
+                            data-demo={`tab-${t.id}`}
                             onClick={() => setActiveTab(t.id)}
                             onAuxClick={(e) => e.button === 1 && closeTab(t.id)}
                             className={`group/tab relative flex max-w-[230px] min-w-[120px] shrink-0 cursor-pointer items-center gap-2 pr-2 pl-3 text-[12.5px] font-medium transition-colors ${
@@ -1135,6 +1258,7 @@ export function TryVshu() {
                       <button
                         type="button"
                         aria-label="New tab"
+                        data-demo="new-tab"
                         title="New tab (Ctrl T)"
                         onClick={() => setNewTabOpen((v) => !v)}
                         className={`grid w-9 shrink-0 cursor-pointer place-items-center transition hover:text-white ${newTabOpen ? 'text-white' : 'text-[#8b8f98]'}`}
@@ -1243,6 +1367,7 @@ export function TryVshu() {
                                         <motion.button
                                           key={s}
                                           type="button"
+                                          data-demo={`chip-${i}`}
                                           initial={{ opacity: 0, y: 8 }}
                                           animate={{ opacity: 1, y: 0 }}
                                           transition={{ delay: 0.25 + i * 0.07 }}
@@ -1257,7 +1382,7 @@ export function TryVshu() {
                                     </div>
                                   </div>
                                 ) : (
-                                  <div className="mx-auto max-w-[680px] space-y-5">
+                                  <div data-demo="thread" className="mx-auto max-w-[680px] space-y-5">
                                     {msgs.map((m) =>
                                       m.role === 'user' ? (
                                         <motion.div key={m.id} initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} className="flex justify-end">
@@ -1329,6 +1454,7 @@ export function TryVshu() {
                                     </AnimatePresence>
                                     <textarea
                                       ref={inputRef}
+                                      data-demo="composer"
                                       rows={2}
                                       value={draft}
                                       onChange={(e) => {
@@ -1440,6 +1566,7 @@ export function TryVshu() {
                                         <motion.button
                                           type="button"
                                           aria-label="Send"
+                                          data-demo="send"
                                           whileTap={{ scale: 0.9 }}
                                           onClick={() => void send()}
                                           disabled={!draft.trim() || busy}
@@ -1495,6 +1622,7 @@ export function TryVshu() {
                                   <span className="shrink-0 text-sky-400">PS acme-web{activeWt !== 'main' ? `@${activeWt}` : ''}&gt;&nbsp;</span>
                                   <input
                                     value={termInput}
+                                    data-demo="term-input"
                                     onChange={(e) => setTermInput(e.target.value)}
                                     onKeyDown={(e) => onTermKey(e, tab.id)}
                                     spellCheck={false}
@@ -1685,7 +1813,9 @@ export function TryVshu() {
       </div>
 
       {/* ============================== STATUS BAR */}
-      <footer className="relative z-30 flex h-9 shrink-0 items-center gap-2 rounded-xl border border-white/[0.08] bg-[#0a0b0d] px-2 text-[11.5px] text-[#9a9ea8]">
+      <footer
+        className={`relative z-30 flex h-9 shrink-0 items-center gap-2 rounded-xl border border-white/[0.08] bg-[#0a0b0d] px-2 text-[11.5px] text-[#9a9ea8] transition-[translate,opacity] delay-300 duration-[900ms] ease-[cubic-bezier(0.16,1,0.3,1)] ${(entered || reduced) ? '' : 'translate-y-5 opacity-0'}`}
+      >
         <div className="relative flex min-w-0 items-center">
           <button
             type="button"
@@ -1971,6 +2101,66 @@ export function TryVshu() {
                 {win === 'min' ? 'Restore window' : 'Reopen Vshu'}
               </button>
             </motion.div>
+          </motion.div>
+        )}
+      </AnimatePresence>
+
+      {/* ============================== AUTOPLAY */}
+      <AnimatePresence>
+        {demoOn && onScreen && (
+          <motion.div
+            key="autoplay-badge"
+            initial={{ opacity: 0, y: -8 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -8 }}
+            className="pointer-events-none absolute top-2.5 left-1/2 z-[64] hidden -translate-x-1/2 items-center gap-2 rounded-full border border-white/[0.1] bg-[#0d0e11]/90 px-3 py-1 text-[11px] text-[#9a9ea8] backdrop-blur lg:flex"
+          >
+            <span className="size-1.5 animate-pulse-dot rounded-full bg-[#dbe5f4]" />
+            Replaying a session · click anywhere to take over
+          </motion.div>
+        )}
+      </AnimatePresence>
+      <AnimatePresence>
+        {ghost.on && demoOn && (
+          <motion.div
+            key="ghost"
+            aria-hidden="true"
+            className="pointer-events-none absolute top-0 left-0 z-[66]"
+            initial={{ opacity: 0, x: ghost.x, y: ghost.y, scale: 0.6 }}
+            animate={{ opacity: 1, x: ghost.x, y: ghost.y, scale: 1 }}
+            exit={{ opacity: 0, scale: 0.6 }}
+            transition={{
+              x: { type: 'spring', stiffness: 80, damping: 17, mass: 0.9 },
+              y: { type: 'spring', stiffness: 80, damping: 17, mass: 0.9 },
+              opacity: { duration: 0.3 },
+              scale: { duration: 0.3 },
+            }}
+          >
+            {ghost.tap > 0 && (
+              <motion.span
+                key={`ripple-${ghost.tap}`}
+                className="absolute -top-4 -left-4 size-8 rounded-full border border-[#dbe5f4]/80 bg-[#dbe5f4]/10"
+                initial={{ scale: 0.2, opacity: 1 }}
+                animate={{ scale: 2, opacity: 0 }}
+                transition={{ duration: 0.65, ease: EASE }}
+              />
+            )}
+            <motion.svg
+              key={`ptr-${ghost.tap}`}
+              width="22"
+              height="24"
+              viewBox="0 0 22 24"
+              className="relative -top-0.5 -left-0.5 drop-shadow-[0_4px_10px_rgba(0,0,0,0.7)]"
+              initial={{ scale: ghost.tap ? 0.78 : 1 }}
+              animate={{ scale: 1 }}
+              transition={{ type: 'spring', stiffness: 520, damping: 14 }}
+              style={{ transformOrigin: '2px 2px' }}
+            >
+              <path d="M2 1.5 L2 19 L6.6 14.9 L9.8 21.8 L12.9 20.4 L9.8 13.7 L16 13.4 Z" fill="#fff" stroke="#0b0c0e" strokeWidth="1.3" strokeLinejoin="round" />
+            </motion.svg>
+            <span className="absolute top-5 left-4 rounded-full bg-[#dbe5f4] px-1.5 py-px text-[10px] font-semibold whitespace-nowrap text-black shadow-[0_4px_14px_rgba(0,0,0,0.5)]">
+              autoplay
+            </span>
           </motion.div>
         )}
       </AnimatePresence>

@@ -2,8 +2,8 @@ import * as THREE from 'three'
 
 /**
  * Cinematic intro scene: thousands of chrome particles fly in and assemble into the "vshu" wordmark,
- * react to the cursor (repel + glow + tilt), ripple on click, and blow apart toward the camera as the
- * page scrolls. A planet horizon, an orbit ring and drifting dust give the scene depth on pure black.
+ * react to the cursor (repel + glow + tilt) and ripple on click. On scroll the word bursts apart and
+ * blows apart toward the camera, handing over to the copy below. A planet horizon, an orbit ring and drifting dust give the scene depth on pure black.
  */
 
 export interface HeroSceneHandle {
@@ -156,14 +156,18 @@ const wordVert = /* glsl */ `
     vec4 mv = modelViewMatrix * vec4(pos, 1.0);
     gl_Position = projectionMatrix * mv;
     float size = uSize * (0.55 + aRand.w * 0.9) * (1.0 + force * 0.9 + ring * 2.0);
-    gl_PointSize = size * uPixelRatio * (10.0 / -mv.z);
+    gl_PointSize = min(size * uPixelRatio * (10.0 / -mv.z), 9.0 * uPixelRatio);
 
     // brushed chrome: bright crown fading to steel at the baseline, plus a travelling glint
     vShade = clamp(target.y / (uScale * 0.35) * 0.5 + 0.55, 0.0, 1.0);
     float sweep = fract(uTime * 0.11) * 3.2 - 1.6;
     float glint = exp(-pow((target.x / uScale - sweep + target.y / uScale * 0.6) * 9.0, 2.0));
-    vGlow = force * 1.2 + ring * 2.5 + glint * 0.9 * e + pull * 0.9;
-    vAlpha = (0.35 + e * 0.65) * (1.0 - smoothstep(0.55, 1.0, uScroll));
+    // one bright light sweep right after the word lands
+    float introSweep = (uTime - 2.7) * 1.5 - 1.6;
+    float flash = exp(-pow((target.x / uScale - introSweep + target.y / uScale * 0.4) * 6.0, 2.0)) * step(2.7, uTime) * step(uTime, 5.2);
+    vGlow = force * 1.2 + ring * 2.5 + glint * 0.9 * e + pull * 0.9 + flash * 1.6;
+    // crisp and bright while assembled; fades as it bursts and right in front of the lens
+    vAlpha = (0.55 + e * 0.45) * (1.0 - smoothstep(0.55, 1.0, uScroll)) * (1.0 - smoothstep(-2.5, -0.5, mv.z));
   }
 `
 
@@ -175,7 +179,8 @@ const wordFrag = /* glsl */ `
     vec2 c = gl_PointCoord - 0.5;
     float r = length(c);
     if (r > 0.5) discard;
-    float soft = smoothstep(0.5, 0.0, r);
+    // crisp crystal dot with a small soft rim (not a blurry blob)
+    float soft = smoothstep(0.5, 0.22, r);
     vec3 steel = vec3(0.54, 0.58, 0.65);
     vec3 silver = vec3(0.81, 0.84, 0.89);
     vec3 white = vec3(1.0);
@@ -201,7 +206,7 @@ const dustVert = /* glsl */ `
     p.x += sin(uTime * 0.2 + aRand * 20.0) * 0.3;
     vec4 mv = modelViewMatrix * vec4(p, 1.0);
     gl_Position = projectionMatrix * mv;
-    gl_PointSize = (1.0 + aRand * 2.2) * uPixelRatio * (12.0 / -mv.z) * (1.0 + uScroll * 1.5);
+    gl_PointSize = min((1.0 + aRand * 2.2) * uPixelRatio * (12.0 / -mv.z) * (1.0 + uScroll * 1.5), 6.0 * uPixelRatio);
     float fadeNear = smoothstep(9.5, 4.0, p.z);
     float fadeFar = smoothstep(-30.0, -18.0, p.z);
     vAlpha = fadeNear * fadeFar * (0.25 + aRand * 0.55) * (0.6 + speed * 0.05);
@@ -268,14 +273,15 @@ const bgFrag = /* glsl */ `
 
     // --- planet horizon
     float R = 2.6;
-    float rise = uScroll * 0.32;
+    float rise = uScroll * 0.42;
     vec2 C = vec2(0.0, -0.5 - R + 0.17 + rise);
     float d = length(p - C) - R;                    // <0 inside the planet
     float ang = atan(p.y - C.y, p.x - C.x) - 1.5708; // 0 at the top of the arc
     float flareAng = (uMouse.x - 0.5) * 0.9 * uMouseOn + sin(t * 0.18) * 0.22;
     float flare = exp(-pow((ang - flareAng) * 5.5, 2.0));
     float sweep = exp(-pow((ang - (fract(t * 0.05) * 2.0 - 1.0) * 0.9) * 9.0, 2.0));
-    float rimLight = 0.35 + flare * 1.6 + sweep * 0.5 + uHold * 0.6;
+    float landFlash = exp(-pow((t - 3.0) * 2.2, 2.0));
+    float rimLight = 0.35 + flare * 1.6 + sweep * 0.5 + uHold * 0.6 + landFlash * 1.4 + uScroll * 0.8;
 
     float rim = exp(-abs(d) * 160.0) * rimLight;                  // razor-thin limb
     float atmo = exp(-max(d, 0.0) * 9.0) * step(0.0, d) * (0.10 + flare * 0.22);
@@ -284,6 +290,42 @@ const bgFrag = /* glsl */ `
     col += ice * rim * 0.9;
     col += vec3(0.42, 0.52, 0.68) * atmo;
     col += vec3(0.30, 0.36, 0.46) * inner;
+
+    // --- aurora: slow folded curtains hanging over the limb, drifting with time and the cursor
+    if (d > 0.0 && d < 0.95) {
+    float hx = p.x + (uMouse.x - 0.5) * 0.25 * uMouseOn;
+    float edge = 0.16 + sin(hx * 2.3 + t * 0.22) * 0.06 + sin(hx * 5.7 - t * 0.31) * 0.025;
+    float hh = d - edge;
+    float curtain = hh < 0.0 ? exp(hh * 38.0) : exp(-hh * 4.2);
+    float folds = 0.45 + 0.55 * sin(hx * 26.0 + sin(hx * 3.1 + t * 0.35) * 4.0 + t * 0.5);
+    folds *= 0.6 + 0.4 * sin(hx * 61.0 - t * 0.8 + sin(hx * 9.0) * 2.0);
+    float span = smoothstep(1.35, 0.2, abs(hx + sin(t * 0.07) * 0.35));
+    float breathe = 0.75 + 0.25 * sin(t * 0.4);
+    vec3 auroraCol = mix(vec3(0.30, 0.95, 0.82), vec3(0.55, 0.45, 1.0), smoothstep(0.0, 0.35, hh) + 0.25 * sin(hx * 1.7 + t * 0.15));
+    col += auroraCol * curtain * folds * span * breathe * step(0.0, d) * (0.24 + uScroll * 0.1);
+    }
+
+    // --- falling stars: a few meteors at once, each lane on its own clock, random start and angle per cycle
+    for (int k = 0; k < 4; k++) {
+      float fk = float(k);
+      float period = 2.6 + fk * 0.9;
+      float tt = t + fk * 1.37;
+      float cyc = floor(tt / period);
+      float ph = fract(tt / period) * period;
+      float dur = 1.1 + hash(vec2(cyc, fk + 9.1)) * 0.6;
+      vec2 s0 = vec2((hash(vec2(cyc, fk + 1.3)) - 0.3) * aspect * 1.1, 0.25 + hash(vec2(cyc, fk + 4.1)) * 0.3);
+      vec2 sdir = normalize(vec2(-0.55 - hash(vec2(cyc, fk + 6.2)) * 0.5, -1.0));
+      float life = clamp(ph / dur, 0.0, 1.0);
+      vec2 head = s0 + sdir * life * 1.1;
+      vec2 rel = p - head;
+      float along = dot(rel, -sdir);
+      float across = length(rel + sdir * along);
+      float tail = step(0.0, along) * exp(-along * 5.0) * exp(-across * 700.0);
+      float glowHead = exp(-dot(rel, rel) * 9000.0);
+      float fade = step(ph, dur) * sin(life * 3.14159);
+      col += vec3(0.85, 0.92, 1.0) * (tail * 1.1 + glowHead * 1.4) * fade;
+    }
+
     // planet body blocks the stars
     col *= mix(1.0, 0.0, smoothstep(0.0, -0.01, d)) ;
     col += ice * rim * 0.9 * step(d, 0.0);
@@ -327,7 +369,7 @@ const ringVert = /* glsl */ `
     vec4 mv = modelViewMatrix * vec4(p, 1.0);
     gl_Position = projectionMatrix * mv;
     vFront = smoothstep(-1.0, 1.0, sin(a));
-    gl_PointSize = (0.8 + aRing.w * 1.6) * uPixelRatio * (10.0 / -mv.z) * (0.8 + vFront * 0.6);
+    gl_PointSize = min((0.8 + aRing.w * 1.6) * uPixelRatio * (10.0 / -mv.z) * (0.8 + vFront * 0.6), 6.0 * uPixelRatio);
     vAlpha = (0.12 + vFront * 0.55) * uReveal * (1.0 - smoothstep(0.5, 0.95, uScroll));
   }
 `
@@ -347,8 +389,13 @@ export function createHeroScene(container: HTMLElement, opts: { reduced: boolean
   const { reduced } = opts
   const isSmall = window.matchMedia('(max-width: 640px)').matches
   const renderer = new THREE.WebGLRenderer({ antialias: false, alpha: true, powerPreference: 'high-performance' })
-  const pixelRatio = Math.min(window.devicePixelRatio || 1, 1.5)
+  // start modest and let the frame-time governor below step resolution down on weaker GPUs
+  let pixelRatio = Math.min(window.devicePixelRatio || 1, 1.5)
   renderer.setPixelRatio(pixelRatio)
+  // frame-time governor state: frames and real time counted over short windows
+  let govFrames = 0
+  let govTime = 0
+  let govLast = performance.now()
   renderer.setClearColor(0x000000, 0)
   renderer.domElement.style.display = 'block'
   renderer.domElement.style.width = '100%'
@@ -386,7 +433,7 @@ export function createHeroScene(container: HTMLElement, opts: { reduced: boolean
     uAssemble: { value: reduced ? 1 : 0 },
     uScroll: { value: 0 },
     uScale: { value: 8 },
-    uSize: { value: isSmall ? 2.4 : 2.1 },
+    uSize: { value: isSmall ? 2.6 : 2.4 },
     uPixelRatio: { value: pixelRatio },
     uMouse: { value: new THREE.Vector2(99, 99) },
     uMouseStrength: { value: 0 },
@@ -641,12 +688,36 @@ export function createHeroScene(container: HTMLElement, opts: { reduced: boolean
     dust.rotation.z = t * 0.01
 
     renderer.render(scene, camera)
+
+    // adaptive resolution: measure real fps over ~0.5s windows and step the pixel ratio down fast
+    // when the GPU can't keep up (big drops when it's really struggling)
+    const now = performance.now()
+    const real = Math.min(now - govLast, 250)
+    govLast = now
+    govFrames += 1
+    govTime += real
+    if (govTime > 500) {
+      const fps = (govFrames * 1000) / govTime
+      govFrames = 0
+      govTime = 0
+      if (fps < 50 && pixelRatio > 0.9) {
+        pixelRatio = Math.max(0.9, pixelRatio - (fps < 30 ? 0.3 : 0.15))
+        renderer.setPixelRatio(pixelRatio)
+        wordUniforms.uPixelRatio.value = pixelRatio
+        dustUniforms.uPixelRatio.value = pixelRatio
+        ringUniforms.uPixelRatio.value = pixelRatio
+      }
+    }
     if (!reduced || scroll !== scrollSmooth) raf = requestAnimationFrame(frame)
   }
 
   function kick() {
     if (!raf) {
       clock.getDelta()
+      // a resume after a pause must not be measured as one very slow frame
+      govLast = performance.now()
+      govFrames = 0
+      govTime = 0
       raf = requestAnimationFrame(frame)
     }
   }

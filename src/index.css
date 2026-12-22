@@ -347,12 +347,13 @@ details > summary::-webkit-details-marker {
   }
 }
 
+/* moves a full-height wrapper, so percentages are of the rail: a transform, not `top` */
 @keyframes bot-rail {
   from {
-    top: -6rem;
+    transform: translate3d(0, -6rem, 0);
   }
   to {
-    top: 100%;
+    transform: translate3d(0, 100%, 0);
   }
 }
 
@@ -388,4 +389,78 @@ details > summary::-webkit-details-marker {
   to {
     stroke-dashoffset: -16;
   }
+}
+
+/* agent rain: tiles bob gently while they wait in the hero; transform only, on the inner card */
+@keyframes rain-bob {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-9px);
+  }
+}
+/* idle drift at home: a slow loop with a little sway, each tile on its own clock */
+@keyframes rain-float {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0) rotate(0deg);
+  }
+  25% {
+    transform: translate3d(3px, -7px, 0) rotate(2.4deg);
+  }
+  50% {
+    transform: translate3d(0, -12px, 0) rotate(0deg);
+  }
+  75% {
+    transform: translate3d(-3px, -6px, 0) rotate(-2.4deg);
+  }
+}
+.rain-card {
+  /* cursor parallax: the layer sets --px/--py, each tile has its own depth --d */
+  translate: calc(var(--px, 0) * var(--d, 10) * 1px) calc(var(--py, 0) * var(--d, 10) * 1px);
+  transition: translate 0.9s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.rain-layer:not([data-mode='home']) .rain-card {
+  translate: 0 0;
+  /* once they have dropped they keep breathing a little wherever they landed */
+  animation: rain-idle var(--dur, 6s) ease-in-out infinite;
+}
+@keyframes rain-idle {
+  0%,
+  100% {
+    transform: rotate(0deg) scale(1);
+  }
+  50% {
+    transform: rotate(var(--idle-tilt, 1.6deg)) scale(1.025);
+  }
+}
+.rain-layer[data-mode='home'] .rain-card {
+  animation: rain-float var(--dur, 6s) ease-in-out infinite;
+}
+/* a light that runs along the floor line */
+@keyframes floor-run {
+  from {
+    transform: translateX(-30vw);
+  }
+  to {
+    transform: translateX(100vw);
+  }
+}
+.floor-run {
+  animation: floor-run 6.5s cubic-bezier(0.45, 0, 0.55, 1) infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .rain-layer .rain-card,
+  .floor-run {
+    animation: none !important;
+  }
+}
+
+/* anything looping inside a section that is off screen sits still (see useOffscreenPause in App) */
+[data-offscreen] *,
+[data-offscreen] *::before,
+[data-offscreen] *::after {
+  animation-play-state: paused !important;
 }

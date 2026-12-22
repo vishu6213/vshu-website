@@ -62,7 +62,7 @@ export function Footer() {
             <span className="font-display text-[19px] font-semibold text-white">vshu</span>
           </div>
           <p className="mt-4 max-w-sm text-sm leading-relaxed text-dim">
-            An ADE (Agentic Development Environment) for running many AI coding agents in parallel.
+            A Windows app for running your coding agents side by side, each in its own worktree.
           </p>
         </div>
         {cols.map((c) => (

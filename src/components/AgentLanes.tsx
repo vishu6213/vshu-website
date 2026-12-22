@@ -379,9 +379,9 @@ function AgentLane({
           <AnimatePresence mode="popLayout" initial={false}>
             <motion.span
               key={state.merged ? 'merged' : state.status}
-              initial={{ opacity: 0, y: -6, filter: 'blur(4px)' }}
-              animate={{ opacity: 1, y: 0, filter: 'blur(0px)' }}
-              exit={{ opacity: 0, y: 6, filter: 'blur(4px)' }}
+              initial={{ opacity: 0, y: -6 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: 6 }}
               transition={{ duration: 0.3 }}
               className="inline-flex"
             >

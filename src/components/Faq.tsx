@@ -30,7 +30,7 @@ const FAQ: FaqItem[] = [
     cat: 'basics',
     q: 'What is Vshu, exactly?',
     a: [
-      'A fast desktop ADE (Agentic Development Environment) for running many AI coding agents in parallel.',
+      'A Windows app for running several coding agents at once without them stepping on each other.',
       'Every task gets its own Git worktree with a Native Chat or live terminal, a built-in browser and a unified diff viewer, so agents work side by side without overwriting each other’s files.',
       'Chat renders tool calls, diffs and diagrams with @ file mentions and / commands; Terminal runs the agent’s full interactive PTY. You can split both side by side.',
     ],
@@ -326,9 +326,9 @@ function FaqRow({
             role="region"
             aria-labelledby={btnId}
             key="panel"
-            initial={reduced ? { opacity: 0 } : { height: 0, opacity: 0, filter: 'blur(8px)' }}
-            animate={reduced ? { opacity: 1 } : { height: 'auto', opacity: 1, filter: 'blur(0px)' }}
-            exit={reduced ? { opacity: 0 } : { height: 0, opacity: 0, filter: 'blur(6px)' }}
+            initial={reduced ? { opacity: 0 } : { height: 0, opacity: 0 }}
+            animate={reduced ? { opacity: 1 } : { height: 'auto', opacity: 1 }}
+            exit={reduced ? { opacity: 0 } : { height: 0, opacity: 0 }}
             transition={{ duration: reduced ? 0 : 0.55, ease: EASE }}
             className="relative overflow-hidden"
           >
@@ -336,8 +336,8 @@ function FaqRow({
               {item.a.map((line, li) => (
                 <motion.p
                   key={line}
-                  initial={reduced ? false : { opacity: 0, y: 10, filter: 'blur(6px)' }}
-                  animate={{ opacity: 1, y: 0, filter: 'blur(0px)' }}
+                  initial={reduced ? false : { opacity: 0, y: 10 }}
+                  animate={{ opacity: 1, y: 0 }}
                   transition={{ duration: 0.5, delay: lineDelay(li), ease: EASE }}
                   className="mt-2 text-[14.5px] leading-relaxed text-dim first:mt-0 sm:text-[15px]"
                 >

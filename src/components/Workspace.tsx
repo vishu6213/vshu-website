@@ -1,8 +1,11 @@
+import { motion } from 'framer-motion'
+import { useReduced } from '../lib/motion'
 import { ChatOrTerminal } from './ChatOrTerminal'
 import { Reveal, SectionHead } from './ui'
 import { TryVshu } from './try-vshu/TryVshu'
 
 export function Workspace() {
+  const reduced = useReduced()
   return (
     <section id="workspace" className="relative py-16 sm:py-32">
       <div className="mx-auto max-w-[1240px] px-5 sm:px-8">
@@ -17,9 +20,20 @@ export function Workspace() {
           lede="This is the Vshu workspace, running right here. Send a prompt, switch agents, open the terminal, review the diff, spin up worktrees. Every tab, button and panel works."
         />
 
+        <div className="[perspective:1800px]">
+          <motion.div
+            initial={reduced ? undefined : { opacity: 0, scale: 0.9, rotateX: 14, y: 60 }}
+            whileInView={reduced ? undefined : { opacity: 1, scale: 1, rotateX: 0, y: 0 }}
+            viewport={{ once: true, margin: '0px 0px -18% 0px' }}
+            transition={{ duration: 1.3, ease: [0.16, 1, 0.3, 1] }}
+            style={{ transformOrigin: '50% 0%' }}
+          >
+            <TryVshu />
+          </motion.div>
+        </div>
         <Reveal>
-          <TryVshu />
           <div className="mt-4 flex flex-wrap items-center justify-center gap-x-5 gap-y-2 font-mono text-[11px] text-faint">
+            <span>click anywhere in the app to take over from the replay</span>
             <span>↵ send a prompt</span>
             <span><span className="text-dim">+</span> new tab · agents &amp; terminal</span>
             <span><span className="text-dim">V</span> / Ctrl , settings</span>
@@ -36,22 +50,9 @@ export function Workspace() {
               <span className="text-dim">Your call, per agent.</span>
             </h3>
             <p className="mt-4 max-w-md text-[15px] leading-relaxed text-dim sm:mt-5">
-              Chat view renders tool calls, flow diagrams and code blocks. Terminal view is the agent's own TUI in a real
-              PTY. Pick a default for all agents, override it for one, or flip a single tab.
+              Chat shows tool calls, diffs and code blocks. Terminal is the agent's own CLI in a real PTY. Flip any tab
+              whenever you like.
             </p>
-            <dl className="mt-6 grid grid-cols-1 gap-px overflow-hidden rounded-xl border border-line bg-line font-mono text-[12px] sm:mt-8 sm:grid-cols-2">
-              {[
-                ['Chat', 'rich messages, visuals, images'],
-                ['Terminal', "each agent's own CLI"],
-                ['Accounts', 'hot-swap Claude & Codex logins'],
-                ['Usage', 'per-provider meters in the status bar'],
-              ].map(([k, v]) => (
-                <div key={k} className="bg-black p-4">
-                  <dt className="text-white">{k}</dt>
-                  <dd className="mt-1 text-faint">{v}</dd>
-                </div>
-              ))}
-            </dl>
           </Reveal>
           <Reveal className="lg:col-span-7" delay={0.1}>
             <ChatOrTerminal />

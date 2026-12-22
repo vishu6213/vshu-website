@@ -304,7 +304,7 @@ export function FooterBloom() {
       height = Math.round(headRoom + fontSize * 0.74 + meadowH * 0.6)
 
       wrap.style.height = `${height}px`
-      const dpr = Math.min(1.75, window.devicePixelRatio || 1)
+      const dpr = Math.min(1.25, window.devicePixelRatio || 1)
       canvas.width = Math.floor(width * dpr)
       canvas.height = Math.floor(height * dpr)
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0)
@@ -765,6 +765,11 @@ export function FooterBloom() {
     const frame = (now: number) => {
       if (!inView) {
         rafId = 0
+        return
+      }
+      // the garden is gentle motion: 30fps is plenty and halves the canvas cost
+      if (now - lastTime < 31) {
+        rafId = requestAnimationFrame(frame)
         return
       }
       const dt = Math.min(50, now - lastTime)

@@ -54,17 +54,17 @@ export function DownloadButton({ size = 'md', className = '' }: { size?: 'md' | 
   )
 }
 
-/** Fade + lift on first scroll into view. Transform/opacity only. */
+/** Blur-to-sharp lift on first scroll into view. Transform/opacity/filter only. */
 export function Reveal({ children, delay = 0, className = '' }: { children: ReactNode; delay?: number; className?: string }) {
   const reduced = useReduced()
   if (reduced) return <div className={className}>{children}</div>
   return (
     <motion.div
       className={className}
-      initial={{ opacity: 0, y: 22 }}
+      initial={{ opacity: 0, y: 32 }}
       whileInView={{ opacity: 1, y: 0 }}
       viewport={{ once: true, margin: '0px 0px -12% 0px' }}
-      transition={{ duration: 0.7, delay, ease: [0.2, 0.7, 0.2, 1] }}
+      transition={{ duration: 1.05, delay, ease: [0.16, 1, 0.3, 1] }}
     >
       {children}
     </motion.div>
@@ -83,20 +83,48 @@ export function SectionHead({
   title: ReactNode
   lede: ReactNode
 }) {
+  const reduced = useReduced()
+  const view = { once: true, margin: '0px 0px -14% 0px' } as const
+  const ease = [0.16, 1, 0.3, 1] as const
   return (
     <header className="mb-10 sm:mb-16">
       <div className="mb-6 flex items-center gap-4 font-mono text-[11px] tracking-[0.14em] text-faint uppercase sm:mb-8">
-        <span className="text-accent">{index}</span>
-        <span>{label}</span>
-        <span className="hairline flex-1" />
+        <motion.span
+          className="text-accent"
+          initial={reduced ? undefined : { opacity: 0, x: -14 }}
+          whileInView={reduced ? undefined : { opacity: 1, x: 0 }}
+          viewport={view}
+          transition={{ duration: 0.8, ease }}
+        >
+          {index}
+        </motion.span>
+        <motion.span
+          initial={reduced ? undefined : { opacity: 0, x: -10 }}
+          whileInView={reduced ? undefined : { opacity: 1, x: 0 }}
+          viewport={view}
+          transition={{ duration: 1.1, delay: 0.08, ease }}
+        >
+          {label}
+        </motion.span>
+        <motion.span
+          className="hairline flex-1 origin-left"
+          initial={reduced ? undefined : { scaleX: 0 }}
+          whileInView={reduced ? undefined : { scaleX: 1 }}
+          viewport={view}
+          transition={{ duration: 1.4, delay: 0.15, ease }}
+        />
       </div>
       <div className="grid grid-cols-1 gap-4 sm:gap-6 lg:grid-cols-12 lg:items-end">
-        <Reveal className="lg:col-span-7">
-          <h2 className="font-display text-[clamp(1.95rem,5vw,4.1rem)] leading-[0.98] font-semibold text-balance text-white sm:text-[clamp(2.1rem,5vw,4.1rem)]">
-            {title}
-          </h2>
-        </Reveal>
-        <Reveal className="lg:col-span-4 lg:col-start-9" delay={0.08}>
+        <motion.h2
+          className="font-display text-[clamp(1.95rem,5vw,4.1rem)] leading-[0.98] font-semibold text-balance text-white sm:text-[clamp(2.1rem,5vw,4.1rem)] lg:col-span-7"
+          initial={reduced ? undefined : { opacity: 0, y: '0.5em' }}
+          whileInView={reduced ? undefined : { opacity: 1, y: 0 }}
+          viewport={view}
+          transition={{ duration: 1.25, delay: 0.1, ease }}
+        >
+          {title}
+        </motion.h2>
+        <Reveal className="lg:col-span-4 lg:col-start-9" delay={0.3}>
           <p className="max-w-md text-[15px] leading-relaxed text-dim sm:text-base">{lede}</p>
         </Reveal>
       </div>

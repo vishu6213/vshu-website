@@ -272,9 +272,9 @@ function Phone({ host, onHost }: { host: number; onHost: (h: number) => void }) 
                   {island ? (
                     <motion.div
                       key="open"
-                      initial={{ opacity: 0, filter: 'blur(6px)' }}
-                      animate={{ opacity: 1, filter: 'blur(0px)' }}
-                      exit={{ opacity: 0, filter: 'blur(6px)' }}
+                      initial={{ opacity: 0 }}
+                      animate={{ opacity: 1 }}
+                      exit={{ opacity: 0 }}
                       transition={{ duration: 0.25 }}
                     >
                       <div className="flex items-center gap-2">

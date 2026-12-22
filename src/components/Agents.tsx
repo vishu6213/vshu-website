@@ -113,8 +113,8 @@ function Headline() {
         <motion.span
           key={x.w}
           className={`inline-block ${x.dim ? 'text-dim' : ''}`}
-          initial={{ opacity: 0, y: '0.4em', filter: 'blur(12px)' }}
-          whileInView={{ opacity: 1, y: 0, filter: 'blur(0px)' }}
+          initial={{ opacity: 0, y: '0.4em' }}
+          whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true, margin: '-10% 0px' }}
           transition={{ duration: 0.9, delay: 0.05 + i * 0.07, ease: EASE }}
         >
@@ -147,6 +147,21 @@ function Marquee({ reduced }: { reduced: boolean }) {
     let speed = 60
     let lastScroll = window.scrollY
     let boost = 0
+    // item centres in track coordinates; offsetLeft ignores the track's transform
+    let centres: number[] = []
+    let half = 0
+    let stripW = el.clientWidth
+    const lastK: number[] = []
+    const measure = () => {
+      stripW = el.clientWidth
+      // offsetLeft is relative to the strip (the positioned ancestor) and ignores the track's transform
+      centres = items.current.map((it) => (it ? it.offsetLeft + it.offsetWidth / 2 : 0))
+      half = tr.scrollWidth / 2
+    }
+    const ro = new ResizeObserver(() => {
+      centres = []
+    })
+    ro.observe(el)
     const frame = (now: number) => {
       const dt = Math.min(0.05, (now - last) / 1000)
       last = now
@@ -157,30 +172,32 @@ function Marquee({ reduced }: { reduced: boolean }) {
       const target = hover.current ? 0 : 60 + boost
       speed += (target - speed) * Math.min(1, dt * (hover.current ? 5 : 3))
       x -= speed * dt
-      const half = tr.scrollWidth / 2
+      if (!centres.length) measure()
       if (half > 0) {
         if (x <= -half) x += half
         if (x > 0) x -= half
       }
       tr.style.transform = `translate3d(${x}px,0,0)`
-      tr.dataset.x = String(x)
-      // focus: items near the centre of the strip scale up and brighten
-      const r = el.getBoundingClientRect()
-      const cx = r.left + r.width / 2
-      for (const it of items.current) {
-        if (!it) continue
-        const b = it.getBoundingClientRect()
-        const d = Math.abs(b.left + b.width / 2 - cx) / (r.width * 0.5)
+      // focus: items near the centre of the strip scale up and brighten (cached layout, no reads per frame)
+      const cx = stripW / 2
+      items.current.forEach((it, i) => {
+        if (!it) return
+        const d = Math.abs(centres[i] + x - cx) / (stripW * 0.5)
         const f = Math.max(0, 1 - d)
-        const k = f * f * (3 - 2 * f)
+        const k = Math.round(f * f * (3 - 2 * f) * 50) / 50
+        if (lastK[i] === k) return
+        lastK[i] = k
         it.style.opacity = String(0.32 + k * 0.68)
         it.style.transform = `scale(${0.9 + k * 0.14})`
-        it.style.filter = k > 0.6 ? 'none' : `blur(${(1 - k) * 1.4}px)`
-      }
+      })
       raf = requestAnimationFrame(frame)
     }
     raf = requestAnimationFrame(frame)
-    return () => cancelAnimationFrame(raf)
+    return () => {
+      cancelAnimationFrame(raf)
+      ro.disconnect()
+      tr.dataset.x = String(x)
+    }
   }, [inView, reduced])
 
   const setItem = useCallback((i: number) => (node: HTMLSpanElement | null) => {
@@ -208,7 +225,7 @@ function Marquee({ reduced }: { reduced: boolean }) {
       >
         {[...ROW, ...ROW].map((n, i) => (
           <span key={i} className="flex items-center gap-10 sm:gap-12">
-            <span ref={setItem(i)} className="inline-block origin-center transition-[filter] duration-200">
+            <span ref={setItem(i)} className="inline-block origin-center ">
               <Name name={n} />
             </span>
             <span className="text-faint">/</span>
@@ -374,9 +391,9 @@ export function Agents() {
                             <AnimatePresence mode="popLayout" initial={false}>
                               <motion.span
                                 key={reduced ? 'static' : live}
-                                initial={{ y: 14, opacity: 0, filter: 'blur(4px)' }}
-                                animate={{ y: 0, opacity: 1, filter: 'blur(0px)' }}
-                                exit={{ y: -14, opacity: 0, filter: 'blur(4px)' }}
+                                initial={{ y: 14, opacity: 0 }}
+                                animate={{ y: 0, opacity: 1 }}
+                                exit={{ y: -14, opacity: 0 }}
                                 transition={{ duration: 0.45, ease: EASE }}
                                 className={`rounded-full border px-1.5 py-px font-mono text-[9.5px] leading-[16px] ${LIVE_STYLE[reduced ? 'idle' : live]}`}
                               >
@@ -432,8 +449,8 @@ export function Agents() {
                   return (
                     <motion.li
                       key={a}
-                      initial={reduced ? false : { opacity: 0, y: 10, filter: 'blur(6px)' }}
-                      whileInView={{ opacity: 1, y: 0, filter: 'blur(0px)' }}
+                      initial={reduced ? false : { opacity: 0, y: 10 }}
+                      whileInView={{ opacity: 1, y: 0 }}
                       viewport={{ once: true, margin: '-5% 0px' }}
                       transition={{ duration: 0.6, delay: Math.min(ai * 0.035, 0.6) + ti * 0.08, ease: EASE }}
                       onPointerEnter={() => onHover(ti, a)}

@@ -101,8 +101,8 @@ function FeatureCard({
   return (
     <motion.div
       ref={ref}
-      initial={reduced ? undefined : { opacity: 0, y: 50, rotateX: 14, filter: 'blur(8px)' }}
-      whileInView={{ opacity: 1, y: 0, rotateX: 0, filter: 'blur(0px)' }}
+      initial={reduced ? undefined : { opacity: 0, y: 50 }}
+      whileInView={{ opacity: 1, y: 0 }}
       viewport={{ once: true, margin: '0px 0px -10% 0px' }}
       transition={{ duration: 0.9, delay: (index % 2) * 0.12, ease }}
       style={{ transformPerspective: 1200 }}
@@ -227,8 +227,8 @@ function ParallelCard() {
               <motion.div
                 key={l.branch}
                 layout
-                initial={{ opacity: 0, x: -24, filter: 'blur(6px)' }}
-                animate={{ opacity: 1, x: 0, filter: 'blur(0px)' }}
+                initial={{ opacity: 0, x: -24 }}
+                animate={{ opacity: 1, x: 0 }}
                 exit={{ opacity: 0, x: 24 }}
                 transition={{ duration: 0.5, ease }}
                 className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3 gap-y-1.5 rounded-lg border border-line bg-white/[0.02] px-3 py-2 sm:grid-cols-[8.5rem_minmax(0,1fr)_5rem]"
